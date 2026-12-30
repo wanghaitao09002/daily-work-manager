@@ -20,6 +20,32 @@
     return member ? member.name : "未分配";
   }
 
+  function taskById(taskId) {
+    return state.tasks.find((item) => item.id === taskId) || null;
+  }
+
+  function predecessorTitles(task) {
+    return (task.predecessorIds || []).map((id) => {
+      const pred = taskById(id);
+      return pred ? pred.title : "";
+    }).filter(Boolean);
+  }
+
+  function wouldCreateCycle(taskId, predecessorId) {
+    if (!taskId || !predecessorId || taskId === predecessorId) return true;
+    const seen = new Set();
+    const stack = [predecessorId];
+    while (stack.length) {
+      const current = stack.pop();
+      if (current === taskId) return true;
+      if (seen.has(current)) continue;
+      seen.add(current);
+      const task = taskById(current);
+      (task && task.predecessorIds ? task.predecessorIds : []).forEach((id) => stack.push(id));
+    }
+    return false;
+  }
+
   function ensureDetailDrawer() {
     let drawer = document.getElementById("taskDetailDrawer");
     if (drawer) return drawer;
@@ -31,17 +57,23 @@
     return drawer;
   }
 
+  function fieldHtml(label, control) {
+    return `<div class="field"><label>${label}</label>${control}</div>`;
+  }
+
   function openTaskDetail(taskId) {
-    const task = state.tasks.find((item) => item.id === taskId);
+    const task = taskById(taskId);
     if (!task) {
       api.showToast("没有找到这项任务");
       return;
     }
     api.normalizeTaskRecord(task);
+    api.normalizeTaskDates(task);
     detailTaskId = task.id;
     state.selectedTaskId = task.id;
     state.selectedMemberId = task.memberId;
     const drawer = ensureDetailDrawer();
+    const waiting = api.isTaskWaiting(task);
     const checklist = task.checklist.map((item) => `
       <label class="checklist-row">
         <input type="checkbox" data-check-item="${item.id}" ${item.done ? "checked" : ""}>
@@ -57,6 +89,12 @@
     const links = task.links.map((item) => `
       <div class="link-item"><a href="${api.escapeHtml(item.url)}" target="_blank" rel="noopener">${api.escapeHtml(item.title || item.url)}</a></div>
     `).join("") || `<p class="section-note">还没有附件链接。</p>`;
+    const predecessors = (task.predecessorIds || []).map((id) => {
+      const pred = taskById(id);
+      if (!pred) return "";
+      return `<div class="chip-row"><span>${api.escapeHtml(pred.title)}${pred.status === "done" ? " · 已完成" : " · 未完成"}</span><button class="text-action" type="button" data-remove-pred="${pred.id}">移除</button></div>`;
+    }).join("") || `<p class="section-note">还没有前置任务。</p>`;
+    const predecessorOptions = liveTasks().filter((item) => item.id !== task.id).map((item) => `<option value="${item.id}">${api.escapeHtml(item.title)}</option>`).join("");
     drawer.hidden = false;
     drawer.innerHTML = `
       <div class="side-top">
@@ -69,8 +107,21 @@
       <div class="chip-row">
         <span class="status-pill ${api.statusMeta[api.getEffectiveTaskStatus(task)].className}">${api.statusMeta[api.getEffectiveTaskStatus(task)].label}</span>
         <span class="priority-pill ${api.priorityMeta[task.priority].className}">${api.priorityMeta[task.priority].label}</span>
+        ${waiting ? `<span class="status-pill status-todo">等待前置</span>` : ""}
         ${task.blocked ? `<span class="status-pill status-delayed">阻塞</span>` : ""}
         ${task.risk ? `<span class="status-pill status-todo">风险</span>` : ""}
+      </div>
+      <div class="detail-section">
+        <h4>基础信息</h4>
+        ${fieldHtml("负责人", `<select id="detailMember">${api.getActiveMembers().map((member) => `<option value="${member.id}" ${member.id === task.memberId ? "selected" : ""}>${api.escapeHtml(member.name)}</option>`).join("")}</select>`)}
+        <div class="detail-grid">
+          ${fieldHtml("开始", `<input id="detailStart" type="date" value="${api.escapeHtml(task.start || "")}">`)}
+          ${fieldHtml("截止", `<input id="detailDue" type="date" value="${api.escapeHtml(task.due || "")}">`)}
+        </div>
+        <div class="detail-grid">
+          ${fieldHtml("状态", `<select id="detailStatus">${Object.keys(api.statusMeta).map((key) => `<option value="${key}" ${api.getEffectiveTaskStatus(task) === key ? "selected" : ""}>${api.statusMeta[key].label}</option>`).join("")}</select>`)}
+          ${fieldHtml("进度", `<input id="detailProgress" type="number" min="0" max="100" step="5" value="${Number(task.progress || 0)}">`)}
+        </div>
       </div>
       <div class="detail-section">
         <h4>任务说明</h4>
@@ -78,12 +129,27 @@
       </div>
       <div class="detail-section">
         <h4>项目、标签与协作</h4>
-        <div class="field"><label>所属项目</label><select id="detailProject"><option value="">未分组</option>${(state.projects || []).map((project) => `<option value="${project.id}" ${project.id === task.projectId ? "selected" : ""}>${api.escapeHtml(project.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>标签，用逗号分隔</label><input id="detailTags" value="${api.escapeHtml((task.tags || []).join("，"))}"></div>
-        <div class="field"><label>协作人</label><select id="detailCollaborators" multiple size="4">${api.getActiveMembers().map((member) => `<option value="${member.id}" ${(task.collaboratorIds || []).includes(member.id) ? "selected" : ""}>${api.escapeHtml(member.name)}</option>`).join("")}</select></div>
+        ${fieldHtml("所属项目", `<select id="detailProject"><option value="">未分组</option>${(state.projects || []).map((project) => `<option value="${project.id}" ${project.id === task.projectId ? "selected" : ""}>${api.escapeHtml(project.name)}</option>`).join("")}</select>`)}
+        ${fieldHtml("标签，用逗号分隔", `<input id="detailTags" value="${api.escapeHtml((task.tags || []).join("，"))}">`)}
+        <div class="field"><label>协作人</label>
+          <div class="collab-list" id="detailCollaborators">
+            ${api.getActiveMembers().map((member) => `
+              <label class="checklist-row"><input type="checkbox" value="${member.id}" ${(task.collaboratorIds || []).includes(member.id) ? "checked" : ""}> ${api.escapeHtml(member.name)}</label>
+            `).join("")}
+          </div>
+        </div>
         <label class="checklist-row"><input type="checkbox" id="detailBlocked" ${task.blocked ? "checked" : ""}> 标记为阻塞</label>
         <label class="checklist-row"><input type="checkbox" id="detailRisk" ${task.risk ? "checked" : ""}> 标记为风险</label>
-        <div class="field"><label>重复</label><select id="detailRepeat"><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option><option value="monthly">每月</option></select></div>
+        ${fieldHtml("重复", `<select id="detailRepeat"><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option><option value="monthly">每月</option></select>`)}
+      </div>
+      <div class="detail-section">
+        <h4>前置任务</h4>
+        ${waiting ? `<p class="section-note">前置任务还没完成，当前显示为等待。</p>` : ""}
+        ${predecessors}
+        <div class="chip-row">
+          <select id="detailPredecessorSelect"><option value="">选择前置任务</option>${predecessorOptions}</select>
+          <button class="ghost-button compact-button" type="button" id="detailAddPredecessor">添加</button>
+        </div>
       </div>
       <div class="detail-section">
         <h4>检查清单</h4>
@@ -126,6 +192,10 @@
     document.getElementById("detailAddChecklist").onclick = addChecklistItem;
     document.getElementById("detailAddComment").onclick = addComment;
     document.getElementById("detailAddLink").onclick = addLink;
+    document.getElementById("detailAddPredecessor").onclick = addPredecessor;
+    drawer.querySelectorAll("[data-remove-pred]").forEach((button) => {
+      button.onclick = () => removePredecessor(button.dataset.removePred);
+    });
     drawer.querySelectorAll("[data-check-item]").forEach((input) => {
       input.addEventListener("change", () => {
         const item = task.checklist.find((entry) => entry.id === input.dataset.checkItem);
@@ -139,7 +209,11 @@
   }
 
   function currentDetailTask() {
-    return state.tasks.find((item) => item.id === detailTaskId) || null;
+    return taskById(detailTaskId);
+  }
+
+  function selectedCollaborators() {
+    return Array.from(document.querySelectorAll("#detailCollaborators input:checked")).map((input) => input.value);
   }
 
   function captureDetailDraft(task) {
@@ -147,29 +221,75 @@
     task.description = document.getElementById("detailDescription").value.trim();
     task.projectId = document.getElementById("detailProject").value;
     task.tags = document.getElementById("detailTags").value.split(/[,，]/).map((item) => item.trim()).filter(Boolean);
-    task.collaboratorIds = Array.from(document.getElementById("detailCollaborators").selectedOptions).map((option) => option.value);
+    task.collaboratorIds = selectedCollaborators();
     task.blocked = document.getElementById("detailBlocked").checked;
     task.risk = document.getElementById("detailRisk").checked;
     task.repeat = document.getElementById("detailRepeat").value;
   }
 
-  function saveTaskDetail() {
+  async function saveTaskDetail() {
     const task = currentDetailTask();
     if (!task) return;
+    const nextMember = document.getElementById("detailMember").value;
+    const nextStart = document.getElementById("detailStart").value;
+    const nextDue = document.getElementById("detailDue").value;
+    const nextStatus = document.getElementById("detailStatus").value;
+    const nextProgress = document.getElementById("detailProgress").value;
+    if (!nextStart || !nextDue || nextStart > nextDue) {
+      api.showToast("预计完成时间不能早于开始时间");
+      return;
+    }
+    if (task.due !== nextDue) {
+      const confirmed = await api.showConfirmDialog("确认修改截止日期？", "将把“" + task.title + "”的截止日期从 " + task.due + " 改为 " + nextDue + "。", "确认改期", false);
+      if (!confirmed) return;
+      api.logTaskActivity(task, "改期：" + task.due + " → " + nextDue);
+    }
     captureDetailDraft(task);
-    task.description = document.getElementById("detailDescription").value.trim();
-    task.projectId = document.getElementById("detailProject").value;
-    task.tags = document.getElementById("detailTags").value.split(/[,，]/).map((item) => item.trim()).filter(Boolean);
-    task.collaboratorIds = Array.from(document.getElementById("detailCollaborators").selectedOptions).map((option) => option.value);
-    task.blocked = document.getElementById("detailBlocked").checked;
-    task.risk = document.getElementById("detailRisk").checked;
-    task.repeat = document.getElementById("detailRepeat").value;
+    const statusChanged = task.status !== nextStatus && api.getEffectiveTaskStatus(task) !== nextStatus;
+    task.memberId = nextMember;
+    task.start = nextStart;
+    task.due = nextDue;
+    task.progress = Math.max(0, Math.min(100, Number(nextProgress) || 0));
     task.updatedAt = api.TODAY;
     api.logTaskActivity(task, "更新了任务详情");
     api.saveState();
-    api.render();
+    if (statusChanged) {
+      api.updateTaskField(task.id, "status", nextStatus === "delayed" ? "delayed" : nextStatus);
+    } else {
+      api.render();
+    }
     openTaskDetail(task.id);
     api.showToast("任务详情已保存");
+  }
+
+  function addPredecessor() {
+    const task = currentDetailTask();
+    const predecessorId = document.getElementById("detailPredecessorSelect").value;
+    if (!task || !predecessorId) return;
+    if (wouldCreateCycle(task.id, predecessorId)) {
+      api.showToast("不能添加会形成循环的前置任务");
+      return;
+    }
+    captureDetailDraft(task);
+    task.predecessorIds = task.predecessorIds || [];
+    if (!task.predecessorIds.includes(predecessorId)) {
+      task.predecessorIds.push(predecessorId);
+      api.logTaskActivity(task, "添加前置任务：" + ((taskById(predecessorId) || {}).title || predecessorId));
+    }
+    api.saveState();
+    api.render();
+    openTaskDetail(task.id);
+  }
+
+  function removePredecessor(predecessorId) {
+    const task = currentDetailTask();
+    if (!task) return;
+    captureDetailDraft(task);
+    task.predecessorIds = (task.predecessorIds || []).filter((id) => id !== predecessorId);
+    api.logTaskActivity(task, "移除前置任务");
+    api.saveState();
+    api.render();
+    openTaskDetail(task.id);
   }
 
   function addChecklistItem() {
@@ -210,7 +330,7 @@
   }
 
   function copyTask(taskId) {
-    const task = state.tasks.find((item) => item.id === taskId);
+    const task = taskById(taskId);
     if (!task) return;
     const copy = api.normalizeTaskRecord(JSON.parse(JSON.stringify(task)));
     copy.id = "t" + Date.now();
@@ -231,7 +351,7 @@
   }
 
   function toggleArchive(taskId) {
-    const task = state.tasks.find((item) => item.id === taskId);
+    const task = taskById(taskId);
     if (!task) return;
     task.archived = !task.archived;
     api.logTaskActivity(task, task.archived ? "归档任务" : "取消归档");
@@ -252,44 +372,85 @@
     state.activeProjectFilter = select.value;
   }
 
+  function ensureBatchBar() {
+    let bar = document.getElementById("taskBatchBar");
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "taskBatchBar";
+    bar.className = "batch-bar";
+    bar.hidden = true;
+    const tools = document.getElementById("taskTools");
+    if (tools && tools.parentNode) tools.parentNode.insertBefore(bar, tools.nextSibling);
+    return bar;
+  }
+
+  function renderBatchBar() {
+    const bar = ensureBatchBar();
+    if (!selectedTaskIds.size) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span>已选 ${selectedTaskIds.size} 项</span>
+      <button class="ghost-button compact-button" type="button" id="batchDoingButton">标为进行中</button>
+      <button class="ghost-button compact-button" type="button" id="batchDoneButton">标为已完成</button>
+      <label>转派
+        <select id="batchMemberSelect">${api.getActiveMembers().map((member) => `<option value="${member.id}">${api.escapeHtml(member.name)}</option>`).join("")}</select>
+      </label>
+      <button class="ghost-button compact-button" type="button" id="batchReassignButton">批量转派</button>
+      <label>改期
+        <input id="batchDueInput" type="date" value="${api.TODAY}">
+      </label>
+      <button class="ghost-button compact-button" type="button" id="batchDueButton">批量改期</button>
+      <button class="ghost-button compact-button" type="button" id="batchArchiveButton">批量归档</button>
+    `;
+    document.getElementById("batchDoingButton").onclick = () => batchUpdate("doing");
+    document.getElementById("batchDoneButton").onclick = () => batchUpdate("done");
+    document.getElementById("batchArchiveButton").onclick = batchArchive;
+    document.getElementById("batchReassignButton").onclick = batchReassign;
+    document.getElementById("batchDueButton").onclick = batchReschedule;
+  }
+
   function renderTaskTools() {
     const tools = document.getElementById("taskTools");
     if (!tools) return;
     tools.innerHTML = `
-      <label>排序
-        <select id="listSortSelect">
-          <option value="due">按截止日期</option>
-          <option value="priority">按优先级</option>
-          <option value="progress">按进度</option>
-          <option value="member">按员工</option>
-        </select>
-      </label>
-      <label>分组
-        <select id="listGroupSelect">
-          <option value="none">不分组</option>
-          <option value="member">按员工</option>
-          <option value="project">按项目</option>
-          <option value="status">按状态</option>
-        </select>
-      </label>
-      <button class="ghost-button compact-button" type="button" id="saveFilterButton">保存当前筛选</button>
-      <button class="ghost-button compact-button" type="button" id="toggleArchivedButton">${state.showArchived ? "隐藏已归档" : "显示已归档"}</button>
-      <details class="column-toggle"><summary>列显示</summary>
-        <label><input type="checkbox" data-col="priority" ${columnVisible("priority") ? "checked" : ""}> 优先级</label>
-        <label><input type="checkbox" data-col="start" ${columnVisible("start") ? "checked" : ""}> 开始</label>
-        <label><input type="checkbox" data-col="completedAt" ${columnVisible("completedAt") ? "checked" : ""}> 完成日期</label>
-        <label><input type="checkbox" data-col="progress" ${columnVisible("progress") ? "checked" : ""}> 进度</label>
+      <details class="more-tools">
+        <summary>更多</summary>
+        <div class="more-tools-body">
+          <label>排序
+            <select id="listSortSelect">
+              <option value="due">按截止日期</option>
+              <option value="priority">按优先级</option>
+              <option value="progress">按进度</option>
+              <option value="member">按员工</option>
+            </select>
+          </label>
+          <label>分组
+            <select id="listGroupSelect">
+              <option value="none">不分组</option>
+              <option value="member">按员工</option>
+              <option value="project">按项目</option>
+              <option value="status">按状态</option>
+            </select>
+          </label>
+          <button class="ghost-button compact-button" type="button" id="saveFilterButton">保存当前筛选</button>
+          <button class="ghost-button compact-button" type="button" id="toggleArchivedButton">${state.showArchived ? "隐藏已归档" : "显示已归档"}</button>
+          <details class="column-toggle"><summary>列显示</summary>
+            <label><input type="checkbox" data-col="priority" ${columnVisible("priority") ? "checked" : ""}> 优先级</label>
+            <label><input type="checkbox" data-col="start" ${columnVisible("start") ? "checked" : ""}> 开始</label>
+            <label><input type="checkbox" data-col="completedAt" ${columnVisible("completedAt") ? "checked" : ""}> 完成日期</label>
+            <label><input type="checkbox" data-col="progress" ${columnVisible("progress") ? "checked" : ""}> 进度</label>
+          </details>
+          <button class="ghost-button compact-button" type="button" id="exportCsvButton">导出 CSV</button>
+          <button class="ghost-button compact-button" type="button" id="exportXlsxButton">导出 Excel</button>
+          <button class="ghost-button compact-button" type="button" id="importCsvButton">导入 CSV / Excel</button>
+          <input id="importCsvInput" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </div>
       </details>
-      <button class="ghost-button compact-button" type="button" id="exportCsvButton">导出 CSV</button>
-      <button class="ghost-button compact-button" type="button" id="importCsvButton">导入 CSV</button>
-      <input id="importCsvInput" type="file" accept=".csv,text/csv" hidden>
       <div class="saved-filter-row" id="savedFilterRow"></div>
-      <div class="batch-bar">
-        <span>已选 ${selectedTaskIds.size} 项</span>
-        <button class="ghost-button compact-button" type="button" id="batchDoingButton">标为进行中</button>
-        <button class="ghost-button compact-button" type="button" id="batchDoneButton">标为已完成</button>
-        <button class="ghost-button compact-button" type="button" id="batchArchiveButton">批量归档</button>
-      </div>
     `;
     document.getElementById("listSortSelect").value = state.listSort || "due";
     document.getElementById("listGroupSelect").value = state.listGroup || "none";
@@ -309,23 +470,22 @@
       };
     });
     document.getElementById("exportCsvButton").onclick = exportCsv;
+    document.getElementById("exportXlsxButton").onclick = exportXlsx;
     document.getElementById("importCsvButton").onclick = () => document.getElementById("importCsvInput").click();
-    document.getElementById("importCsvInput").onchange = importCsv;
-    document.getElementById("batchDoingButton").onclick = () => batchUpdate("doing");
-    document.getElementById("batchDoneButton").onclick = () => batchUpdate("done");
-    document.getElementById("batchArchiveButton").onclick = batchArchive;
+    document.getElementById("importCsvInput").onchange = importTasksFile;
     const savedRow = document.getElementById("savedFilterRow");
     savedRow.innerHTML = (state.savedFilters || []).map((item) => `<button class="filter-chip" type="button" data-saved-filter="${item.id}">${api.escapeHtml(item.name)}</button>`).join("");
     savedRow.querySelectorAll("[data-saved-filter]").forEach((button) => {
       button.onclick = () => applySavedFilter(button.dataset.savedFilter);
     });
     bindBatchChecks();
+    renderBatchBar();
   }
 
   function bindBatchChecks() {
     document.querySelectorAll("#taskTableWrap tbody tr").forEach((row) => {
       const firstCell = row.querySelector("td");
-      if (!firstCell || firstCell.querySelector(".batch-check")) return;
+      if (!firstCell || firstCell.querySelector(".batch-check") || !row.dataset.taskId) return;
       const check = document.createElement("input");
       check.className = "batch-check";
       check.type = "checkbox";
@@ -335,8 +495,7 @@
       check.addEventListener("change", () => {
         if (check.checked) selectedTaskIds.add(row.dataset.taskId);
         else selectedTaskIds.delete(row.dataset.taskId);
-        const label = document.querySelector(".batch-bar span");
-        if (label) label.textContent = "已选 " + selectedTaskIds.size + " 项";
+        renderBatchBar();
       });
       firstCell.insertBefore(check, firstCell.firstChild);
     });
@@ -379,8 +538,10 @@
       api.showToast("请先勾选任务");
       return;
     }
-    selectedTaskIds.forEach((taskId) => api.updateTaskField(taskId, "status", status));
+    const ids = Array.from(selectedTaskIds);
     selectedTaskIds.clear();
+    ids.forEach((taskId) => api.updateTaskField(taskId, "status", status));
+    api.showToast("已更新所选任务状态");
   }
 
   function batchArchive() {
@@ -389,7 +550,7 @@
       return;
     }
     selectedTaskIds.forEach((taskId) => {
-      const task = state.tasks.find((item) => item.id === taskId);
+      const task = taskById(taskId);
       if (task) task.archived = true;
     });
     selectedTaskIds.clear();
@@ -398,8 +559,50 @@
     api.showToast("已归档所选任务");
   }
 
-  function exportCsv() {
-    const rows = [["任务", "员工", "项目", "优先级", "状态", "开始", "截止", "进度", "标签", "描述"]];
+  function batchReassign() {
+    if (!selectedTaskIds.size) {
+      api.showToast("请先勾选任务");
+      return;
+    }
+    const memberId = document.getElementById("batchMemberSelect").value;
+    const ids = Array.from(selectedTaskIds);
+    selectedTaskIds.clear();
+    ids.forEach((taskId) => api.updateTaskField(taskId, "memberId", memberId));
+    api.showToast("已转派所选任务");
+  }
+
+  async function batchReschedule() {
+    if (!selectedTaskIds.size) {
+      api.showToast("请先勾选任务");
+      return;
+    }
+    const nextDue = document.getElementById("batchDueInput").value;
+    if (!nextDue) {
+      api.showToast("请选择新的截止日期");
+      return;
+    }
+    const confirmed = await api.showConfirmDialog("确认批量改期？", "将把已选 " + selectedTaskIds.size + " 项任务的截止日期改为 " + nextDue + "。", "确认改期", false);
+    if (!confirmed) return;
+    const ids = Array.from(selectedTaskIds);
+    selectedTaskIds.clear();
+    ids.forEach((taskId) => {
+      const task = taskById(taskId);
+      if (!task) return;
+      const oldDue = task.due;
+      if (task.start && nextDue < task.start) task.start = nextDue;
+      api.updateTaskField(taskId, "due", nextDue);
+      const latest = taskById(taskId);
+      if (latest) api.logTaskActivity(latest, "批量改期：" + oldDue + " → " + nextDue);
+    });
+    api.saveState();
+    api.render();
+    api.showToast("已改期所选任务");
+  }
+
+  const EXPORT_HEADERS = ["任务", "员工", "项目", "优先级", "状态", "开始", "截止", "完成日期", "进度", "标签", "描述", "协作人", "阻塞", "风险", "前置任务"];
+
+  function exportRows() {
+    const rows = [EXPORT_HEADERS.slice()];
     api.getVisibleTasks().forEach((task) => {
       rows.push([
         task.title,
@@ -409,69 +612,187 @@
         api.statusMeta[api.getEffectiveTaskStatus(task)].label,
         task.start || "",
         task.due || "",
+        task.completedAt || "",
         String(task.progress || 0),
         (task.tags || []).join("|"),
-        task.description || ""
+        task.description || "",
+        (task.collaboratorIds || []).map(memberName).join("|"),
+        task.blocked ? "是" : "否",
+        task.risk ? "是" : "否",
+        predecessorTitles(task).join("|")
       ]);
     });
-    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    return rows;
+  }
+
+  function downloadBlob(blob, filename) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "任务清单-" + api.TODAY.replace(/-/g, "") + ".csv";
+    link.download = filename;
     link.click();
     URL.revokeObjectURL(link.href);
+  }
+
+  function exportCsv() {
+    const csv = exportRows().map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+    downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), "任务清单-" + api.TODAY.replace(/-/g, "") + ".csv");
     api.showToast("CSV 已导出");
   }
 
-  function importCsv(event) {
+  function exportXlsx() {
+    if (!window.XLSXLite) {
+      api.showToast("Excel 导出组件未加载");
+      return;
+    }
+    downloadBlob(window.XLSXLite.writeXlsx(exportRows(), "任务清单"), "任务清单-" + api.TODAY.replace(/-/g, "") + ".xlsx");
+    api.showToast("Excel 已导出");
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+    const source = String(text || "").replace(/^\ufeff/, "");
+    for (let i = 0; i < source.length; i += 1) {
+      const ch = source[i];
+      if (quoted) {
+        if (ch === '"' && source[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ",") {
+        row.push(cell);
+        cell = "";
+      } else if (ch === "\n") {
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else if (ch !== "\r") cell += ch;
+    }
+    if (cell || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows.filter((item) => item.some((value) => String(value).trim()));
+  }
+
+  function headerIndex(headers, names) {
+    return headers.findIndex((header) => names.includes(String(header || "").trim()));
+  }
+
+  function priorityFromLabel(label) {
+    const text = String(label || "").trim();
+    const found = Object.keys(api.priorityMeta).find((key) => key === text || api.priorityMeta[key].label === text);
+    return found || "medium";
+  }
+
+  function statusFromLabel(label) {
+    const text = String(label || "").trim();
+    const found = Object.keys(api.statusMeta).find((key) => key === text || api.statusMeta[key].label === text);
+    return found || "todo";
+  }
+
+  async function importRows(rows) {
+    if (!rows.length || rows.length < 2) {
+      api.showToast("文件里没有可导入的任务");
+      return;
+    }
+    const confirmed = await api.showConfirmDialog("导入任务？", "将按表格内容新增任务，不会删除现有数据。", "开始导入", false);
+    if (!confirmed) return;
+    const headers = rows[0].map((item) => String(item || "").trim());
+    const hasHeader = headers.includes("任务") || headers.includes("员工");
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+    const idx = {
+      title: hasHeader ? headerIndex(headers, ["任务"]) : 0,
+      member: hasHeader ? headerIndex(headers, ["员工"]) : 1,
+      project: hasHeader ? headerIndex(headers, ["项目"]) : 2,
+      priority: hasHeader ? headerIndex(headers, ["优先级"]) : 3,
+      status: hasHeader ? headerIndex(headers, ["状态"]) : 4,
+      start: hasHeader ? headerIndex(headers, ["开始"]) : 5,
+      due: hasHeader ? headerIndex(headers, ["截止"]) : 6,
+      completedAt: hasHeader ? headerIndex(headers, ["完成日期"]) : -1,
+      progress: hasHeader ? headerIndex(headers, ["进度"]) : 7,
+      tags: hasHeader ? headerIndex(headers, ["标签"]) : 8,
+      description: hasHeader ? headerIndex(headers, ["描述"]) : 9,
+      collaborators: hasHeader ? headerIndex(headers, ["协作人"]) : 10,
+      blocked: hasHeader ? headerIndex(headers, ["阻塞"]) : 11,
+      risk: hasHeader ? headerIndex(headers, ["风险"]) : 12,
+      predecessors: hasHeader ? headerIndex(headers, ["前置任务"]) : 13
+    };
+    const created = [];
+    dataRows.forEach((values, index) => {
+      const title = String(values[idx.title] || "").trim();
+      const member = state.members.find((item) => item.name === String(values[idx.member] || "").trim()) || api.getActiveMembers()[0];
+      if (!title || !member) return;
+      const start = String(values[idx.start] || api.TODAY).trim() || api.TODAY;
+      const due = String(values[idx.due] || start).trim() || start;
+      const projectLabel = String(values[idx.project] || "").trim();
+      const project = (state.projects || []).find((item) => item.name === projectLabel);
+      const status = statusFromLabel(values[idx.status]);
+      const task = api.normalizeTaskRecord({
+        id: "t" + Date.now() + index,
+        memberId: member.id,
+        title,
+        start,
+        due,
+        priority: priorityFromLabel(values[idx.priority]),
+        status,
+        progress: Number(values[idx.progress] || 0),
+        description: String(values[idx.description] || ""),
+        tags: String(values[idx.tags] || "").split("|").map((item) => item.trim()).filter(Boolean),
+        projectId: project ? project.id : "",
+        collaboratorIds: String(values[idx.collaborators] || "").split("|").map((name) => {
+          const found = state.members.find((item) => item.name === name.trim());
+          return found ? found.id : "";
+        }).filter(Boolean),
+        blocked: ["是", "true", "1", "阻塞"].includes(String(values[idx.blocked] || "").trim()),
+        risk: ["是", "true", "1", "风险"].includes(String(values[idx.risk] || "").trim()),
+        createdAt: api.TODAY,
+        updatedAt: api.TODAY,
+        checkNote: "",
+        completedAt: status === "done" ? (String(values[idx.completedAt] || "").trim() || api.TODAY) : ""
+      });
+      task._predecessorTitles = String(values[idx.predecessors] || "").split("|").map((item) => item.trim()).filter(Boolean);
+      state.tasks.unshift(task);
+      created.push(task);
+    });
+    created.forEach((task) => {
+      task.predecessorIds = (task._predecessorTitles || []).map((title) => {
+        const found = state.tasks.find((item) => item.title === title && item.id !== task.id);
+        return found ? found.id : "";
+      }).filter((id) => id && !wouldCreateCycle(task.id, id));
+      delete task._predecessorTitles;
+    });
+    api.saveState();
+    api.render();
+    api.showToast("已导入 " + created.length + " 项任务");
+  }
+
+  function importTasksFile(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    const isXlsx = /\.xlsx$/i.test(file.name);
     const reader = new FileReader();
     reader.onload = async () => {
-      const text = String(reader.result || "").replace(/^\ufeff/, "");
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) {
-        api.showToast("CSV 里没有可导入的任务");
-        return;
+      try {
+        if (isXlsx) {
+          if (!window.XLSXLite) throw new Error("Excel 组件未加载");
+          const rows = await window.XLSXLite.readXlsx(reader.result);
+          await importRows(rows);
+        } else {
+          await importRows(parseCsv(String(reader.result || "")));
+        }
+      } catch (error) {
+        api.showToast(error.message || "导入失败");
       }
-      const confirmed = await api.showConfirmDialog("导入 CSV 任务？", "将按表格内容新增任务，不会删除现有数据。", "开始导入", false);
-      if (!confirmed) return;
-      let created = 0;
-      lines.slice(1).forEach((line) => {
-        const cols = line.match(/("([^"]|"")*"|[^,]+)/g) || [];
-        const values = cols.map((cell) => cell.replace(/^"|"$/g, "").replace(/""/g, '"'));
-        const title = (values[0] || "").trim();
-        const member = state.members.find((item) => item.name === (values[1] || "").trim()) || api.getActiveMembers()[0];
-        if (!title || !member) return;
-        const start = values[5] || api.TODAY;
-        const due = values[6] || start;
-        const task = {
-          id: "t" + Date.now() + created,
-          memberId: member.id,
-          title,
-          start,
-          due,
-          priority: "medium",
-          status: "todo",
-          progress: Number(values[7] || 0),
-          description: values[9] || "",
-          tags: (values[8] || "").split("|").filter(Boolean),
-          createdAt: api.TODAY,
-          updatedAt: api.TODAY,
-          checkNote: "",
-          completedAt: ""
-        };
-        api.normalizeTaskRecord(task);
-        state.tasks.unshift(task);
-        created += 1;
-      });
-      api.saveState();
-      api.render();
-      api.showToast("已导入 " + created + " 项任务");
       event.target.value = "";
     };
-    reader.readAsText(file, "utf-8");
+    if (isXlsx) reader.readAsArrayBuffer(file);
+    else reader.readAsText(file, "utf-8");
   }
 
   function boardColumnOf(task) {
@@ -495,7 +816,13 @@
         <h4>${label} · ${tasks.filter((task) => boardColumnOf(task) === status).length}</h4>
         ${tasks.filter((task) => boardColumnOf(task) === status).map((task) => `
           <article class="kanban-card" draggable="true" data-task-id="${task.id}">
-            <strong>${api.escapeHtml(task.title)}</strong>
+            <strong>${api.isTaskWaiting(task) ? "等待 · " : ""}${api.escapeHtml(task.title)}</strong>
+            <div class="kanban-meta">
+              <span class="priority-pill ${api.priorityMeta[task.priority].className}">${api.priorityMeta[task.priority].label}</span>
+              <span>${Number(task.progress || 0)}%</span>
+              ${task.blocked ? `<span class="status-pill status-delayed">阻塞</span>` : ""}
+              ${task.risk ? `<span class="status-pill status-todo">风险</span>` : ""}
+            </div>
             <span>${api.escapeHtml(memberName(task.memberId))} · 截止 ${task.due}${api.getEffectiveTaskStatus(task) === "delayed" ? " · 已延期" : ""}</span>
           </article>
         `).join("")}
@@ -507,17 +834,39 @@
     });
     wrap.querySelectorAll(".kanban-col").forEach((col) => {
       col.addEventListener("dragover", (event) => event.preventDefault());
-      col.addEventListener("drop", (event) => {
+      col.addEventListener("drop", async (event) => {
         event.preventDefault();
         const taskId = event.dataTransfer.getData("text/plain");
-        const task = state.tasks.find((item) => item.id === taskId);
+        const task = taskById(taskId);
         const status = col.dataset.boardStatus;
-        if (task && status !== "done" && task.due < api.TODAY && status !== "delayed") {
+        if (!task) return;
+        const overdue = task.status !== "done" && task.due < api.TODAY;
+        if (overdue && status !== "done" && status !== "delayed") {
+          const confirmed = await api.showConfirmDialog(
+            "这项任务已延期",
+            "“" + task.title + "”原截止日期是 " + task.due + "。要改到今天 " + api.TODAY + " 并移到“" + (status === "doing" ? "进行中" : "待开始") + "”吗？确认后会留下改期记录。",
+            "确认改期并移动",
+            false
+          );
+          if (!confirmed) {
+            api.render();
+            return;
+          }
+          const oldDue = task.due;
           task.due = api.TODAY;
+          api.logTaskActivity(task, "改期：" + oldDue + " → " + api.TODAY + "（看板拖动）");
         }
         api.updateTaskField(taskId, "status", status === "delayed" ? "delayed" : status);
       });
     });
+  }
+
+  function addDays(dateText, days) {
+    const date = new Date(dateText + "T00:00:00");
+    date.setDate(date.getDate() + days);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return date.getFullYear() + "-" + month + "-" + day;
   }
 
   function renderGantt() {
@@ -535,19 +884,54 @@
     const startDate = new Date(min + "T00:00:00");
     const endDate = new Date(max + "T00:00:00");
     const totalDays = Math.max(1, Math.round((endDate - startDate) / 86400000) + 1);
-    wrap.innerHTML = `<div class="gantt-wrap">${tasks.map((task) => {
-      const start = api.normalizeTaskDates(task).start || task.due;
-      const offset = Math.max(0, Math.round((new Date(start + "T00:00:00") - startDate) / 86400000));
-      const span = Math.max(1, Math.round((new Date(task.due + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1);
-      const left = offset / totalDays * 100;
-      const width = span / totalDays * 100;
-      const status = api.getEffectiveTaskStatus(task);
-      return `<div class="gantt-row" data-task-id="${task.id}">
-        <button class="task-title-button" type="button">${api.escapeHtml(task.title)}</button>
-        <div class="gantt-track"><div class="gantt-bar ${status === "delayed" ? "is-delayed" : status === "done" ? "is-done" : ""}" style="left:${left}%;width:${width}%;"></div></div>
-      </div>`;
-    }).join("")}</div>`;
-    wrap.querySelectorAll(".gantt-row").forEach((row) => {
+    const tickStep = totalDays > 28 ? 7 : totalDays > 14 ? 2 : 1;
+    const ticks = [];
+    for (let i = 0; i < totalDays; i += tickStep) ticks.push({ offset: i, label: addDays(min, i).slice(5) });
+    const todayOffset = Math.round((new Date(api.TODAY + "T00:00:00") - startDate) / 86400000);
+    const todayLeft = todayOffset >= 0 && todayOffset < totalDays ? (todayOffset / totalDays * 100) : null;
+    const groupKey = (task) => {
+      if (state.listGroup === "member") return memberName(task.memberId);
+      if (state.listGroup === "project") return projectName(task.projectId);
+      if (state.listGroup === "status") return api.statusMeta[api.getEffectiveTaskStatus(task)].label;
+      return "";
+    };
+    const groupedMap = new Map();
+    tasks.forEach((task) => {
+      const key = groupKey(task);
+      if (!groupedMap.has(key)) groupedMap.set(key, []);
+      groupedMap.get(key).push(task);
+    });
+    const grouped = Array.from(groupedMap.entries()).map(([key, groupTasks]) => ({ key, tasks: groupTasks }));
+    const rows = grouped.map((group) => {
+      const head = group.key ? `<div class="gantt-group">${api.escapeHtml(group.key)} · ${group.tasks.length}</div>` : "";
+      const body = group.tasks.map((task) => {
+        const start = api.normalizeTaskDates(task).start || task.due;
+        const offset = Math.max(0, Math.round((new Date(start + "T00:00:00") - startDate) / 86400000));
+        const span = Math.max(1, Math.round((new Date(task.due + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1);
+        const left = offset / totalDays * 100;
+        const width = span / totalDays * 100;
+        const status = api.getEffectiveTaskStatus(task);
+        return `<div class="gantt-row" data-task-id="${task.id}">
+          <div class="gantt-label">
+            <button class="task-title-button" type="button">${api.isTaskWaiting(task) ? "等待 · " : ""}${api.escapeHtml(task.title)}</button>
+            <span>${api.escapeHtml(memberName(task.memberId))} · ${start} 至 ${task.due}</span>
+          </div>
+          <div class="gantt-track">
+            ${todayLeft == null ? "" : `<i class="gantt-today" style="left:${todayLeft}%"></i>`}
+            <div class="gantt-bar ${status === "delayed" ? "is-delayed" : status === "done" ? "is-done" : ""}" style="left:${left}%;width:${width}%;" title="${start} 至 ${task.due}"></div>
+          </div>
+        </div>`;
+      }).join("");
+      return head + body;
+    }).join("");
+    wrap.innerHTML = `<div class="gantt-wrap">
+      <div class="gantt-row gantt-head">
+        <div class="gantt-label">任务 / 负责人</div>
+        <div class="gantt-scale">${ticks.map((tick) => `<span style="left:${tick.offset / totalDays * 100}%">${tick.label}</span>`).join("")}${todayLeft == null ? "" : `<b class="gantt-today-label" style="left:${todayLeft}%">今天</b>`}</div>
+      </div>
+      ${rows}
+    </div>`;
+    wrap.querySelectorAll(".gantt-row[data-task-id]").forEach((row) => {
       row.addEventListener("click", () => openTaskDetail(row.dataset.taskId));
     });
   }
@@ -572,7 +956,7 @@
     const rows = Array.from(tbody.querySelectorAll("tr"));
     const groups = new Map();
     rows.forEach((row) => {
-      const task = state.tasks.find((item) => item.id === row.dataset.taskId);
+      const task = taskById(row.dataset.taskId);
       if (!task) return;
       const key = state.listGroup === "member" ? memberName(task.memberId)
         : state.listGroup === "project" ? projectName(task.projectId)
@@ -658,7 +1042,7 @@
         <div class="chip-row"><span>${api.escapeHtml(item.name)}</span><button class="text-action" type="button" data-use-template="${item.id}">使用</button></div>
       `).join("") || `<p class="section-note">还没有模板。</p>`;
       templateList.querySelectorAll("[data-use-template]").forEach((button) => {
-        button.onclick = () => useTemplate(button.dataset.useTemplate);
+        button.onclick = () => openTemplateDialog(button.dataset.useTemplate);
       });
     }
     const memberSelect = document.getElementById("editMemberSelect");
@@ -706,7 +1090,7 @@
   }
 
   function saveTemplate() {
-    const task = state.tasks.find((item) => item.id === state.selectedTaskId);
+    const task = taskById(state.selectedTaskId);
     const name = document.getElementById("templateNameInput").value.trim() || (task ? task.title : "");
     if (!task || !name) {
       api.showToast("请先选中一项任务，并填写模板名称");
@@ -727,20 +1111,57 @@
     api.showToast("模板已保存");
   }
 
-  function useTemplate(templateId) {
+  function ensureTemplateDialog() {
+    let backdrop = document.getElementById("templateUseBackdrop");
+    if (backdrop) return backdrop;
+    backdrop = document.createElement("div");
+    backdrop.id = "templateUseBackdrop";
+    backdrop.className = "modal-backdrop hidden";
+    backdrop.style.zIndex = "10000";
+    backdrop.innerHTML = `
+      <section class="task-dialog" role="dialog" aria-modal="true">
+        <div class="task-dialog-head">
+          <div><h3>使用模板新建任务</h3><p class="section-note">先选择负责人和截止日期。</p></div>
+          <button class="dialog-close" type="button" id="closeTemplateDialog">×</button>
+        </div>
+        <div class="field"><label for="templateMemberSelect">负责人</label><select id="templateMemberSelect"></select></div>
+        <div class="field"><label for="templateDueInput">截止日期</label><input id="templateDueInput" type="date"></div>
+        <div class="button-row">
+          <button class="primary-button" type="button" id="confirmTemplateButton">创建任务</button>
+        </div>
+      </section>
+    `;
+    document.body.appendChild(backdrop);
+    document.getElementById("closeTemplateDialog").onclick = () => backdrop.classList.add("hidden");
+    return backdrop;
+  }
+
+  function openTemplateDialog(templateId) {
     const template = (state.taskTemplates || []).find((item) => item.id === templateId);
-    const member = api.getActiveMembers()[0];
-    if (!template || !member) {
+    const members = api.getActiveMembers();
+    if (!template || !members.length) {
       api.showToast("请先添加可用员工");
       return;
     }
-    const task = {
+    const backdrop = ensureTemplateDialog();
+    const select = document.getElementById("templateMemberSelect");
+    select.innerHTML = members.map((member) => `<option value="${member.id}">${api.escapeHtml(member.name)}</option>`).join("");
+    document.getElementById("templateDueInput").value = api.TODAY;
+    backdrop.classList.remove("hidden");
+    document.getElementById("confirmTemplateButton").onclick = () => {
+      createTaskFromTemplate(template, select.value, document.getElementById("templateDueInput").value || api.TODAY);
+      backdrop.classList.add("hidden");
+    };
+  }
+
+  function createTaskFromTemplate(template, memberId, due) {
+    const task = api.normalizeTaskRecord({
       id: "t" + Date.now(),
-      memberId: member.id,
+      memberId,
       title: template.title,
       description: template.description || "",
-      start: api.TODAY,
-      due: api.TODAY,
+      start: due < api.TODAY ? due : api.TODAY,
+      due,
       priority: template.priority || "medium",
       status: "todo",
       progress: 0,
@@ -751,8 +1172,8 @@
       updatedAt: api.TODAY,
       checkNote: "",
       completedAt: ""
-    };
-    api.normalizeTaskRecord(task);
+    });
+    if (task.due < task.start) task.start = task.due;
     api.logTaskActivity(task, "由模板“" + template.name + "”创建");
     state.tasks.unshift(task);
     api.saveState();
@@ -899,16 +1320,36 @@
     });
   }
 
+  function reminderItem(task) {
+    const flags = [];
+    if (task.blocked) flags.push("阻塞");
+    if (task.risk) flags.push("风险");
+    if (api.isTaskWaiting(task)) flags.push("等待");
+    return `<button class="reminder-item" type="button" data-task-id="${task.id}">${api.escapeHtml(task.title)} · ${task.due}${flags.length ? " · " + flags.join(" · ") : ""}</button>`;
+  }
+
   function renderReminderCenter() {
     const panel = document.getElementById("reminderPanel");
     const dueToday = liveTasks().filter((task) => api.normalizeTaskDates(task).due === api.TODAY && task.status !== "done");
     const delayed = liveTasks().filter((task) => api.getEffectiveTaskStatus(task) === "delayed");
     const blocked = liveTasks().filter((task) => task.blocked || task.risk);
     const events = state.events.filter((ev) => ev.status === "active" && ev.date === api.TODAY);
+    const groups = new Map();
+    dueToday.concat(delayed).forEach((task) => {
+      const key = memberName(task.memberId);
+      if (!groups.has(key)) groups.set(key, []);
+      if (!groups.get(key).some((item) => item.id === task.id)) groups.get(key).push(task);
+    });
     panel.innerHTML = `
       <h3>提醒中心</h3>
       <p class="section-note">今天到期 ${dueToday.length} · 已延期 ${delayed.length} · 阻塞或风险 ${blocked.length} · 今日事件 ${events.length}</p>
-      ${dueToday.concat(delayed).slice(0, 8).map((task) => `<button class="reminder-item" type="button" data-task-id="${task.id}">${api.escapeHtml(task.title)} · ${task.due}</button>`).join("")}
+      ${Array.from(groups.entries()).map(([name, tasks]) => `
+        <div class="reminder-group">
+          <strong>${api.escapeHtml(name)}</strong>
+          ${tasks.map(reminderItem).join("")}
+        </div>
+      `).join("")}
+      ${blocked.length ? `<div class="reminder-group"><strong>阻塞或风险</strong>${blocked.map(reminderItem).join("")}</div>` : ""}
       ${events.map((ev) => `<button class="reminder-item" type="button" data-event-id="${ev.id}">事件：${api.escapeHtml(ev.title)}</button>`).join("")}
     `;
     panel.querySelectorAll("[data-task-id]").forEach((button) => {

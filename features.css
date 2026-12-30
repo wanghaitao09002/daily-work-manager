@@ -1,12 +1,59 @@
+.work-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+
+.work-tab {
+  padding: 8px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.work-tab.active {
+  color: #fff;
+  background: #2f54d8;
+  border-color: #2f54d8;
+}
+
+.work-pane[hidden] {
+  display: none;
+}
+
 .task-view-bar,
 .task-tools,
 .batch-bar,
-.saved-filter-row {
+.saved-filter-row,
+.more-tools-body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin: 8px 0;
+}
+
+.more-tools {
+  width: 100%;
+}
+
+.more-tools > summary,
+.column-toggle > summary {
+  cursor: pointer;
+  color: #334155;
+}
+
+.batch-bar[hidden] {
+  display: none;
+}
+
+.batch-bar {
+  padding: 10px 12px;
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  background: #f8fafc;
 }
 
 .task-view-bar .filter-chip {
@@ -47,7 +94,7 @@
   top: 0;
   right: 0;
   z-index: 50;
-  width: min(460px, 100vw);
+  width: min(520px, 100vw);
   height: 100vh;
   overflow: auto;
   padding: 20px 18px 28px;
@@ -60,6 +107,61 @@
 .search-panel[hidden],
 .reminder-panel[hidden] {
   display: none;
+}
+
+.detail-drawer input:not([type="checkbox"]),
+.detail-drawer select,
+.detail-drawer textarea,
+.more-tools-body input,
+.more-tools-body select,
+.batch-bar input,
+.batch-bar select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 10px;
+  color: var(--text);
+  background: #fff;
+  font: inherit;
+}
+
+.detail-drawer input[type="checkbox"],
+.detail-drawer .field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  background: #fff;
+}
+
+.detail-drawer .chip-row input,
+.detail-drawer .chip-row select {
+  width: auto;
+  flex: 1;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.collab-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.collab-list .checklist-row {
+  align-items: center;
+  white-space: nowrap;
 }
 
 .detail-section {
@@ -116,13 +218,21 @@
 
 .kanban-card strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   font-size: 13px;
 }
 
 .kanban-card span {
   color: var(--muted);
   font-size: 12px;
+}
+
+.kanban-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
 }
 
 .gantt-wrap {
@@ -133,12 +243,52 @@
 
 .gantt-row {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 240px 1fr;
   gap: 8px;
   align-items: center;
-  min-height: 36px;
+  min-height: 42px;
   padding: 4px 8px;
   border-bottom: 1px solid #eef2f6;
+}
+
+.gantt-head {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.gantt-label span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gantt-scale {
+  position: relative;
+  height: 28px;
+}
+
+.gantt-scale span,
+.gantt-today-label {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.gantt-today-label {
+  color: #d14343;
+  font-weight: 700;
+}
+
+.gantt-group {
+  padding: 8px;
+  background: #f8fafc;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .gantt-track {
@@ -159,6 +309,15 @@
 .gantt-bar.is-delayed { background: #d14343; }
 .gantt-bar.is-done { background: #0f8a62; }
 
+.gantt-today {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #d14343;
+  z-index: 1;
+}
+
 .search-panel,
 .reminder-panel {
   position: fixed;
@@ -176,7 +335,8 @@
 }
 
 .search-hit,
-.reminder-item {
+.reminder-item,
+.day-agenda-item {
   display: block;
   width: 100%;
   padding: 8px 0;
@@ -185,6 +345,34 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
+}
+
+.day-agenda-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reminder-group {
+  margin: 10px 0;
+}
+
+.reminder-group strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.stat-table th,
+.stat-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eef2f6;
+  text-align: left;
 }
 
 .manage-extra {
@@ -199,7 +387,9 @@
 
 @media (max-width: 760px) {
   .kanban-board,
-  .gantt-row {
+  .gantt-row,
+  .detail-grid,
+  .collab-list {
     grid-template-columns: 1fr;
   }
 }

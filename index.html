@@ -2648,6 +2648,13 @@
       <section class="overview-strip" id="overviewStrip" aria-label="团队进度总览"></section>
       <section class="follow-board" id="followBoard" aria-label="需要跟进的任务"></section>
 
+      <nav class="work-tabs" id="workTabs" aria-label="作业分区">
+        <button class="work-tab active" type="button" data-work-tab="members">分工</button>
+        <button class="work-tab" type="button" data-work-tab="tasks">任务</button>
+        <button class="work-tab" type="button" data-work-tab="stats">统计</button>
+      </nav>
+
+      <div class="work-pane" id="workMembersPane">
       <div class="section-header">
         <div>
           <h2>员工分工</h2>
@@ -2664,7 +2671,9 @@
         </label>
       </div>
       <section id="memberSection"></section>
+      </div>
 
+      <div class="work-pane" id="workTasksPane" hidden>
       <article class="panel task-panel">
         <div class="panel-header">
           <div>
@@ -2712,7 +2721,9 @@
         <div id="taskBoardWrap" hidden></div>
         <div id="taskGanttWrap" hidden></div>
       </article>
+      </div>
 
+      <div class="work-pane" id="workStatsPane" hidden>
       <section class="manager-panel" id="taskManagerPanel">
         <div class="manager-title">
           <div>
@@ -2726,6 +2737,7 @@
         </div>
         <div id="taskManagerContent"></div>
       </section>
+      </div>
     </main>
   </div>
 
@@ -2893,6 +2905,7 @@
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ff9d2f;margin-right:4px;"></span>评审</span>
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#8b5cf6;margin-right:4px;"></span>培训</span>
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#6b758b;margin-right:4px;"></span>其他</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#0f766e;margin-right:4px;"></span>任务截止</span>
     </div>
     <div id="eventCalendarWrap"></div>
   </div>
@@ -3148,6 +3161,18 @@
       </form>
     </section>
   </div>
+  <div class="modal-backdrop hidden" id="dayAgendaBackdrop" style="z-index:10000;">
+    <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="dayAgendaTitle">
+      <div class="task-dialog-head">
+        <div>
+          <h3 id="dayAgendaTitle">当天事项</h3>
+          <p class="section-note" id="dayAgendaNote"></p>
+        </div>
+        <button class="dialog-close" id="closeDayAgendaButton" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="dayAgendaList"></div>
+    </section>
+  </div>
   <div class="modal-backdrop hidden" id="confirmDialogBackdrop" style="z-index:10000;">
     <section class="task-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle" style="max-width:420px;width:92%;">
       <div class="task-dialog-head">
@@ -3186,6 +3211,7 @@
 
   <link rel="stylesheet" href="features.css">
   <script src="supabase.min.js"></script>
+  <script src="xlsx-lite.js"></script>
   <script>
     const STORAGE_KEY = "daily-work-manager-v2";
     const SUPABASE_URL = "https://vclreoeohwnsevqyuvnb.supabase.co";
@@ -3270,7 +3296,8 @@
       calCursor: TODAY,
       filterEventType: "all",
       filterEventMember: "all",
-      filterEventKeyword: ""
+      filterEventKeyword: "",
+      workTab: "members"
     };
 
     function loadState() {
@@ -3324,7 +3351,8 @@
           calView: ["month","week","list"].includes(parsed.calView) ? parsed.calView : "month",
           filterEventType: typeof parsed.filterEventType === "string" ? parsed.filterEventType : "all",
           filterEventMember: typeof parsed.filterEventMember === "string" ? parsed.filterEventMember : "all",
-          filterEventKeyword: typeof parsed.filterEventKeyword === "string" ? parsed.filterEventKeyword : ""
+          filterEventKeyword: typeof parsed.filterEventKeyword === "string" ? parsed.filterEventKeyword : "",
+          workTab: ["members", "tasks", "stats"].includes(parsed.workTab) ? parsed.workTab : "members"
         };
       } catch (error) {
         return { ...defaultState };
@@ -3476,7 +3504,8 @@
         calView: state.calView,
         filterEventType: state.filterEventType,
         filterEventMember: state.filterEventMember,
-        filterEventKeyword: state.filterEventKeyword
+        filterEventKeyword: state.filterEventKeyword,
+        workTab: state.workTab
       }));
       scheduleCloudSave();
     }
@@ -3513,7 +3542,8 @@
         listGroup: state.listGroup,
         visibleColumns: state.visibleColumns,
         activeProjectFilter: state.activeProjectFilter,
-        showArchived: state.showArchived
+        showArchived: state.showArchived,
+        workTab: state.workTab
       };
     }
 
@@ -3764,6 +3794,7 @@
       state.visibleColumns = Array.isArray(data.visibleColumns) && data.visibleColumns.length ? data.visibleColumns : [...defaultState.visibleColumns];
       state.activeProjectFilter = typeof data.activeProjectFilter === "string" ? data.activeProjectFilter : "all";
       state.showArchived = Boolean(data.showArchived);
+      state.workTab = ["members", "tasks", "stats"].includes(data.workTab) ? data.workTab : (state.workTab || "members");
       normalizeWorkspace();
       return true;
     }
@@ -4140,6 +4171,7 @@
       task.archived = Boolean(task.archived);
       task.deleted = Boolean(task.deleted);
       task.repeat = ["none", "daily", "weekly", "monthly"].includes(task.repeat) ? task.repeat : "none";
+      task.predecessorIds = Array.isArray(task.predecessorIds) ? task.predecessorIds.filter(Boolean).map(String) : [];
       return task;
     }
 
@@ -4242,6 +4274,78 @@
 
     function getLiveTasks() {
       return state.tasks.filter(isLiveTask);
+    }
+
+    function isTaskWaiting(task) {
+      if (!task || task.status === "done") return false;
+      const ids = Array.isArray(task.predecessorIds) ? task.predecessorIds : [];
+      return ids.some((id) => {
+        const pred = state.tasks.find((item) => item.id === id && !item.deleted);
+        return pred && pred.status !== "done";
+      });
+    }
+
+    function applyWorkTab() {
+      const tab = ["members", "tasks", "stats"].includes(state.workTab) ? state.workTab : "members";
+      state.workTab = tab;
+      document.querySelectorAll("[data-work-tab]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.workTab === tab);
+      });
+      const panes = {
+        members: document.getElementById("workMembersPane"),
+        tasks: document.getElementById("workTasksPane"),
+        stats: document.getElementById("workStatsPane")
+      };
+      Object.entries(panes).forEach(([key, pane]) => {
+        if (pane) pane.hidden = key !== tab;
+      });
+    }
+
+    function refreshTaskArea() {
+      renderFilters();
+      renderTaskTable();
+      renderTaskManager();
+      if (window.DWMFeatures && window.DWMFeatures.afterRender) {
+        window.DWMFeatures.afterRender();
+      }
+      applyWorkTab();
+    }
+
+    function closeDayAgenda() {
+      document.getElementById("dayAgendaBackdrop")?.classList.add("hidden");
+    }
+
+    function openDayAgenda(date) {
+      const backdrop = document.getElementById("dayAgendaBackdrop");
+      const title = document.getElementById("dayAgendaTitle");
+      const note = document.getElementById("dayAgendaNote");
+      const list = document.getElementById("dayAgendaList");
+      if (!backdrop || !list) return;
+      const dueTasks = getLiveTasks().filter((task) => normalizeTaskDates(task).due === date && task.status !== "done");
+      const events = getEventsOnDate(date).filter((event) => event.status !== "cancelled");
+      title.textContent = date + " 的全部事项";
+      note.textContent = "任务截止 " + dueTasks.length + " · 事件 " + events.length;
+      const taskHtml = dueTasks.map((task) => {
+        const member = getMemberById(task.memberId);
+        return `<button class="day-agenda-item" type="button" data-agenda-task="${task.id}"><strong>截止 · ${escapeHtml(task.title)}</strong><span>${escapeHtml(member ? member.name : "未分配")}</span></button>`;
+      }).join("");
+      const eventHtml = events.map((event) => `
+        <button class="day-agenda-item" type="button" data-agenda-event="${event.id}"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml((eventTypeMeta[event.type] || {}).label || "事件")}${event.startTime ? " · " + event.startTime : ""}</span></button>
+      `).join("");
+      list.innerHTML = (taskHtml + eventHtml) || `<p class="section-note">当天没有事项。</p>`;
+      list.querySelectorAll("[data-agenda-task]").forEach((button) => {
+        button.addEventListener("click", () => {
+          closeDayAgenda();
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(button.dataset.agendaTask);
+        });
+      });
+      list.querySelectorAll("[data-agenda-event]").forEach((button) => {
+        button.addEventListener("click", () => {
+          closeDayAgenda();
+          showEventDetail(button.dataset.agendaEvent);
+        });
+      });
+      backdrop.classList.remove("hidden");
     }
 
     function getActiveMembers() {
@@ -4616,11 +4720,9 @@
             state.activeStatusFilters = ["delayed"];
             state.activeFilter = "delayed";
           }
+          state.workTab = "tasks";
           saveState();
-          renderFilters();
-          renderTaskTable();
-          renderTaskManager();
-          document.querySelector(".task-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          render();
         });
       });
     }
@@ -4674,10 +4776,9 @@
             state.activeStatusFilters = ["delayed"];
             state.activeFilter = "delayed";
           }
+          state.workTab = "tasks";
           saveState();
-          renderFilters();
-          renderTaskTable();
-          document.querySelector(".task-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          render();
         });
       });
     }
@@ -5062,7 +5163,7 @@
       const allStatusSelected = defaultState.activeStatusFilters.every((status) => selectedStatuses.includes(status));
 
       filterRow.innerHTML = filterOptions.map((filter) => `
-        <button class="filter-chip ${filter.id === "all" ? (allStatusSelected ? "active" : "") : selectedStatuses.includes(filter.id) ? "active" : ""}" type="button" data-filter="${filter.id}">
+        <button class="filter-chip ${filter.id === "all" ? (allStatusSelected ? "active" : "") : (!allStatusSelected && selectedStatuses.includes(filter.id) ? "active" : "")}" type="button" data-filter="${filter.id}">
           ${filter.label}
         </button>
       `).join("");
@@ -5111,18 +5212,14 @@
               : state.activeStatusFilters[0] || "all";
           }
           saveState();
-          renderTaskTable();
-          renderTaskManager();
-          renderFilters();
+          refreshTaskArea();
         });
       });
 
       employeeFilter.addEventListener("change", () => {
         state.activeMemberFilter = employeeFilter.value;
         saveState();
-        renderTaskTable();
-        renderTaskManager();
-        renderFilters();
+        refreshTaskArea();
       }, { once: true });
 
       startDateFilter.addEventListener("change", () => {
@@ -5132,9 +5229,7 @@
           state.customEndDate = "";
         }
         saveState();
-        renderTaskTable();
-        renderTaskManager();
-        renderFilters();
+        refreshTaskArea();
       }, { once: true });
 
       [customStartDate, customEndDate].forEach((input) => {
@@ -5143,9 +5238,7 @@
           state.customStartDate = customStartDate.value;
           state.customEndDate = customEndDate.value;
           saveState();
-          renderTaskTable();
-          renderTaskManager();
-          renderFilters();
+          refreshTaskArea();
         }, { once: true });
       });
     }
@@ -5207,7 +5300,7 @@
                       ${state.members.map((m) => `<option value="${m.id}" ${m.id === task.memberId ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}
                     </select>
                   </td>
-                  <td><button class="task-title-button" type="button" data-open-task="${task.id}">${task.blocked ? "阻塞 · " : ""}${task.risk ? "风险 · " : ""}${escapeHtml(task.title)}</button></td>
+                  <td><button class="task-title-button" type="button" data-open-task="${task.id}">${isTaskWaiting(task) ? "等待 · " : ""}${task.blocked ? "阻塞 · " : ""}${task.risk ? "风险 · " : ""}${escapeHtml(task.title)}</button></td>
                   <td>
                     <select class="table-task-select ${getPrioritySelectClass(task.priority)}" data-task-select="priority" data-task-id="${task.id}" aria-label="修改优先级">
                       ${renderSelectOptions(priorityMeta, task.priority)}
@@ -6693,6 +6786,50 @@
         return due >= new Date(TODAY) && due <= dueSevenLimit && task.status !== "done";
       }).length;
 
+      const doneTasks = visibleTasks.filter((task) => task.status === "done");
+      const onTimeDone = doneTasks.filter((task) => !task.completedAt || task.completedAt <= task.due).length;
+      const onTimeRate = doneTasks.length ? Math.round(onTimeDone / doneTasks.length * 100) : 0;
+      const delayDays = visibleTasks.map((task) => {
+        if (task.status === "done") {
+          if (task.completedAt && task.due && task.completedAt > task.due) {
+            return Math.round((new Date(task.completedAt + "T00:00:00") - new Date(task.due + "T00:00:00")) / 86400000);
+          }
+          return 0;
+        }
+        if (task.due && task.due < TODAY) {
+          return Math.round((new Date(TODAY + "T00:00:00") - new Date(task.due + "T00:00:00")) / 86400000);
+        }
+        return 0;
+      }).filter((days) => days > 0);
+      const avgDelayDays = delayDays.length ? Math.round(delayDays.reduce((sum, days) => sum + days, 0) / delayDays.length * 10) / 10 : 0;
+      const memberStatRows = state.members.map((member) => {
+        const tasks = visibleTasks.filter((task) => task.memberId === member.id);
+        const done = tasks.filter((task) => task.status === "done").length;
+        return {
+          name: member.name,
+          total: tasks.length,
+          done,
+          rate: tasks.length ? Math.round(done / tasks.length * 100) : 0,
+          delayed: tasks.filter(isDelayedForMetrics).length
+        };
+      });
+      const projectStatRows = [{ id: "", name: "未分组" }].concat(state.projects || []).map((project) => {
+        const tasks = visibleTasks.filter((task) => (task.projectId || "") === (project.id || ""));
+        const done = tasks.filter((task) => task.status === "done").length;
+        return {
+          name: project.name,
+          total: tasks.length,
+          done,
+          rate: tasks.length ? Math.round(done / tasks.length * 100) : 0,
+          delayed: tasks.filter(isDelayedForMetrics).length
+        };
+      }).filter((row) => row.total > 0 || row.name !== "未分组");
+      const renderStatTable = (rows, firstLabel) => `
+        <table class="stat-table">
+          <thead><tr><th>${firstLabel}</th><th>任务</th><th>完成</th><th>完成率</th><th>延期</th></tr></thead>
+          <tbody>${rows.map((row) => `<tr><td>${escapeHtml(row.name)}</td><td>${row.total}</td><td>${row.done}</td><td>${row.rate}%</td><td>${row.delayed}</td></tr>`).join("") || `<tr><td colspan="5">暂无数据</td></tr>`}</tbody>
+        </table>`;
+
       const statusItems = [
         { label: "待开始", value: metrics.todo, color: "#31a8f0" },
         { label: "进行中", value: metrics.doing, color: "#5bd45b" },
@@ -6735,6 +6872,8 @@
             <article class="manager-card chart-card"><h3>任务完成趋势</h3>${renderHorizontalTrend(completionTrendItems)}</article>
             <article class="manager-card chart-card"><h3>任务状态分布</h3>${renderDonutWithLabels(statusItems, "任务")}</article>
             <article class="manager-card chart-card"><h3>任务成员分布</h3>${renderDonutWithLabels(memberItems, "任务数")}</article>
+            <article class="manager-card"><h3>按成员完成与延期</h3>${renderStatTable(memberStatRows, "成员")}</article>
+            <article class="manager-card"><h3>按项目完成与延期</h3>${renderStatTable(projectStatRows, "项目")}</article>
           </div>
         `;
         return;
@@ -6751,7 +6890,9 @@
                 { label: "进行中", value: metrics.doing, color: "#2f54d8" },
                 { label: "已延期", value: metrics.delayed, color: "#d14343" },
                 { label: "已完成", value: metrics.done, color: "#0f8a62" },
-                { label: "今天到期", value: metrics.dueToday, color: "#c56a00" }
+                { label: "今天到期", value: metrics.dueToday, color: "#c56a00" },
+                { label: "按时完成率(%)", value: onTimeRate, color: "#0f8a62" },
+                { label: "平均延期天数", value: avgDelayDays, color: "#d14343" }
               ])}
             </article>
             <article class="manager-card chart-card">
@@ -6761,6 +6902,14 @@
             <article class="manager-card chart-card">
               <h3>到期分布</h3>
               ${renderAxisBars(timeItems)}
+            </article>
+            <article class="manager-card">
+              <h3>按成员完成与延期</h3>
+              ${renderStatTable(memberStatRows, "成员")}
+            </article>
+            <article class="manager-card">
+              <h3>按项目完成与延期</h3>
+              ${renderStatTable(projectStatRows, "项目")}
             </article>
           </div>
         </div>
@@ -6916,7 +7065,7 @@
         html += `<div class="calendar-day ${isOther ? "other-month" : ""} ${isToday ? "today" : ""}" data-date="${ds}">`;
         html += `<div class="calendar-day-num">${cd.getDate()}</div>`;
         dueTasks.slice(0, 2).forEach((task) => {
-          html += `<span class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#c56a00">截止 · ${escapeHtml(task.title)}</span>`;
+          html += `<span class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#0f766e">截止 · ${escapeHtml(task.title)}</span>`;
         });
         evs.slice(0, 2).forEach((ev) => {
           const cls = ev.status === "done" ? "done" : "";
@@ -6945,7 +7094,7 @@
         });
       });
       eventCalendarWrap.querySelectorAll(".event-more").forEach((more) => {
-        more.addEventListener("click", (e) => { e.stopPropagation(); openEventDialog(more.dataset.date); });
+        more.addEventListener("click", (e) => { e.stopPropagation(); openDayAgenda(more.dataset.date); });
       });
     }
 
@@ -6961,8 +7110,12 @@
         const d = new Date(monday); d.setDate(monday.getDate() + i);
         const ds = getLocalDateString(d);
         const evs = getEventsOnDate(ds).filter((e) => e.status !== "cancelled");
+        const dueTasks = getLiveTasks().filter((task) => normalizeTaskDates(task).due === ds && task.status !== "done");
         html += `<div class="week-col ${ds === TODAY ? "today" : ""}" data-date="${ds}">`;
         html += `<div class="week-col-head"><div class="dow">周${weekdays[i]}</div><div class="dnum">${d.getDate()}</div></div>`;
+        dueTasks.forEach((task) => {
+          html += `<div class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#0f766e;margin-bottom:4px;">截止 · ${escapeHtml(task.title)}</div>`;
+        });
         evs.forEach((ev) => {
           const cls = ev.status === "done" ? "done" : "";
           html += `<div class="event-chip ${cls}" data-event-id="${ev.id}" style="background:${getEventColor(ev.type)};margin-bottom:4px;">`;
@@ -6978,8 +7131,14 @@
           openEventDialog(col.dataset.date);
         });
       });
-      eventCalendarWrap.querySelectorAll(".event-chip").forEach((chip) => {
+      eventCalendarWrap.querySelectorAll(".event-chip[data-event-id]").forEach((chip) => {
         chip.addEventListener("click", (e) => { e.stopPropagation(); showEventDetail(chip.dataset.eventId); });
+      });
+      eventCalendarWrap.querySelectorAll(".task-due-chip").forEach((chip) => {
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(chip.dataset.taskId);
+        });
       });
     }
 
@@ -7232,15 +7391,25 @@
       taskSearchInput.addEventListener("input", () => {
         state.taskSearch = taskSearchInput.value;
         saveState();
-        renderTaskTable();
+        refreshTaskArea();
       });
       quickFilterRow.querySelectorAll("[data-due-filter]").forEach((chip) => {
         chip.addEventListener("click", () => {
           state.dueFilter = state.dueFilter === chip.dataset.dueFilter ? "all" : chip.dataset.dueFilter;
           saveState();
-          renderFilters();
-          renderTaskTable();
+          refreshTaskArea();
         });
+      });
+      document.querySelectorAll("[data-work-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.workTab = button.dataset.workTab;
+          saveState();
+          applyWorkTab();
+        });
+      });
+      document.getElementById("closeDayAgendaButton")?.addEventListener("click", closeDayAgenda);
+      document.getElementById("dayAgendaBackdrop")?.addEventListener("click", (event) => {
+        if (event.target.id === "dayAgendaBackdrop") closeDayAgenda();
       });
       memberColumnSelect.addEventListener("change", () => {
         state.memberColumns = memberColumnSelect.value;
@@ -7436,6 +7605,7 @@
       renderReportBox();
       renderMemberDeleteOptions();
       updateActionButtons();
+      applyWorkTab();
       saveState();
     }
 
@@ -7469,11 +7639,14 @@
       openInspectDialog,
       openTaskDialog,
       updateTaskField,
+      updateTaskProgress,
       createTask,
       getDateOffset,
       statusMeta,
       priorityMeta,
-      renderEventsView
+      renderEventsView,
+      isTaskWaiting,
+      applyWorkTab
     };
   </script>
   <script src="features.js"></script>
