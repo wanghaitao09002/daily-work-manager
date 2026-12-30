@@ -2391,10 +2391,30 @@
     }
 
     .task-filter-toolbar {
-      display: grid !important;
-      gap: 10px;
+      display: flex !important;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
       margin: 12px 0 !important;
       background: transparent !important;
+    }
+
+    .task-filter-toolbar .filter-row,
+    .task-filter-toolbar .quick-filter-row,
+    .task-filter-toolbar .filter-controls {
+      margin: 0;
+    }
+
+    .follow-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .follow-card-head h3 {
+      margin: 0;
     }
 
     .filter-controls {
@@ -2426,7 +2446,7 @@
 
     .task-table {
       width: 100%;
-      min-width: 1080px;
+      min-width: 1180px;
       table-layout: fixed;
       font-size: 13px;
     }
@@ -2439,12 +2459,19 @@
       text-overflow: ellipsis;
     }
 
+    .task-table td:nth-child(1),
+    .task-table td:nth-child(3),
+    .task-table td:nth-child(8),
+    .task-table td:nth-child(9) {
+      overflow: visible;
+    }
+
     .task-table th:nth-child(1),
-    .task-table td:nth-child(1) { width: 108px; }
+    .task-table td:nth-child(1) { width: 118px; }
     .task-table th:nth-child(2),
     .task-table td:nth-child(2) { width: auto; max-width: none; }
     .task-table th:nth-child(3),
-    .task-table td:nth-child(3) { width: 78px; }
+    .task-table td:nth-child(3) { width: 96px; }
     .task-table th:nth-child(4),
     .task-table td:nth-child(4),
     .task-table th:nth-child(5),
@@ -2454,9 +2481,9 @@
     .task-table th:nth-child(7),
     .task-table td:nth-child(7) { width: 148px; }
     .task-table th:nth-child(8),
-    .task-table td:nth-child(8) { width: 92px; }
+    .task-table td:nth-child(8) { width: 112px; }
     .task-table th:nth-child(9),
-    .task-table td:nth-child(9) { width: 118px; }
+    .task-table td:nth-child(9) { width: 128px; }
 
     .task-table td:nth-child(2) {
       white-space: nowrap;
@@ -2611,6 +2638,8 @@
     <div class="app-header-actions">
       <button class="ghost-button compact-button" id="boardAddMemberButton" type="button">新增员工</button>
       <button class="primary-button compact-button" id="boardAddTaskButton" type="button">新增任务</button>
+      <button class="ghost-button compact-button" id="globalSearchButton" type="button">搜索</button>
+      <button class="ghost-button compact-button" id="reminderCenterButton" type="button">提醒</button>
       <button class="ghost-button compact-button" id="openPanelButton" type="button">管理</button>
     </div>
   </header>
@@ -2643,33 +2672,45 @@
             <p class="table-caption" id="tableCaption"></p>
           </div>
         </div>
+        <div class="task-view-bar" id="taskViewBar">
+          <button class="filter-chip active" type="button" data-task-view="list">列表</button>
+          <button class="filter-chip" type="button" data-task-view="board">看板</button>
+          <button class="filter-chip" type="button" data-task-view="gantt">时间线</button>
+        </div>
         <div class="task-filter-toolbar">
           <div class="filter-row" id="filterRow"></div>
           <div class="quick-filter-row" id="quickFilterRow">
             <button class="filter-chip" type="button" data-due-filter="today">今天到期</button>
-            <input class="task-search-input" id="taskSearchInput" type="search" placeholder="搜索任务名称" aria-label="搜索任务名称">
+            <input class="task-search-input" id="taskSearchInput" type="search" placeholder="搜索任务、描述或标签" aria-label="搜索任务名称">
           </div>
           <div class="filter-controls">
             <div class="start-filter" id="startFilterWrap">
-              <span>开始时间</span>
+              <span>开始</span>
               <select class="employee-filter-select" id="startDateFilter">
                 <option value="all">全部</option>
-                <option value="week">本周事项</option>
-                <option value="month">本月事项</option>
-                <option value="custom">定义时间内事项</option>
+                <option value="week">本周</option>
+                <option value="month">本月</option>
+                <option value="custom">自定义</option>
               </select>
-              <input class="date-filter-input" id="customStartDate" type="date" aria-label="自定义开始日期">
+              <input class="date-filter-input" id="customStartDate" type="date" lang="zh-CN" aria-label="自定义开始日期">
               <span class="date-filter-separator">至</span>
-              <input class="date-filter-input" id="customEndDate" type="date" aria-label="自定义结束日期">
+              <input class="date-filter-input" id="customEndDate" type="date" lang="zh-CN" aria-label="自定义结束日期">
             </div>
             <label class="employee-filter" for="employeeFilter">
               员工
               <select class="employee-filter-select" id="employeeFilter"></select>
             </label>
+            <label class="employee-filter" for="projectFilter">
+              项目
+              <select class="employee-filter-select" id="projectFilter"></select>
+            </label>
           </div>
         </div>
+        <div class="task-tools" id="taskTools"></div>
         <p class="edit-hint">点击日期可直接修改；点“编辑”可改任务。未完成任务的完成日期显示为“—”。</p>
         <div id="taskTableWrap"></div>
+        <div id="taskBoardWrap" hidden></div>
+        <div id="taskGanttWrap" hidden></div>
       </article>
 
       <section class="manager-panel" id="taskManagerPanel">
@@ -2875,11 +2916,13 @@
         </div>
         <div class="field">
           <label for="dialogStartDate">开始时间</label>
-          <input id="dialogStartDate" name="startDate" type="date" required>
+          <input id="dialogStartDate" name="startDate" type="date" lang="zh-CN" required>
+          <p class="date-cn-hint" id="dialogStartDateHint"></p>
         </div>
         <div class="field">
           <label for="dialogDueDate">预计完成时间</label>
-          <input id="dialogDueDate" name="dueDate" type="date" required>
+          <input id="dialogDueDate" name="dueDate" type="date" lang="zh-CN" required>
+          <p class="date-cn-hint" id="dialogDueDateHint"></p>
         </div>
         <div class="split-actions">
           <div class="field">
@@ -3141,6 +3184,7 @@
     <button id="undoBarButton" type="button">撤销</button>
   </div>
 
+  <link rel="stylesheet" href="features.css">
   <script src="supabase.min.js"></script>
   <script>
     const STORAGE_KEY = "daily-work-manager-v2";
@@ -3209,6 +3253,18 @@
       members: [],
       tasks: [],
       events: [],
+      projects: [],
+      savedFilters: [],
+      taskTemplates: [],
+      trashTasks: [],
+      trashEvents: [],
+      trashMembers: [],
+      taskView: "list",
+      listSort: "due",
+      listGroup: "none",
+      visibleColumns: ["member", "title", "priority", "start", "due", "completedAt", "progress", "status", "actions"],
+      activeProjectFilter: "all",
+      showArchived: false,
       currentView: "work",
       calView: "month",
       calCursor: TODAY,
@@ -3252,6 +3308,18 @@
           members: Array.isArray(parsed.members) ? parsed.members : [],
           tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
           events: Array.isArray(parsed.events) ? parsed.events : [],
+          projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+          savedFilters: Array.isArray(parsed.savedFilters) ? parsed.savedFilters : [],
+          taskTemplates: Array.isArray(parsed.taskTemplates) ? parsed.taskTemplates : [],
+          trashTasks: Array.isArray(parsed.trashTasks) ? parsed.trashTasks : [],
+          trashEvents: Array.isArray(parsed.trashEvents) ? parsed.trashEvents : [],
+          trashMembers: Array.isArray(parsed.trashMembers) ? parsed.trashMembers : [],
+          taskView: ["list", "board", "gantt"].includes(parsed.taskView) ? parsed.taskView : "list",
+          listSort: typeof parsed.listSort === "string" ? parsed.listSort : "due",
+          listGroup: typeof parsed.listGroup === "string" ? parsed.listGroup : "none",
+          visibleColumns: Array.isArray(parsed.visibleColumns) && parsed.visibleColumns.length ? parsed.visibleColumns : [...defaultState.visibleColumns],
+          activeProjectFilter: typeof parsed.activeProjectFilter === "string" ? parsed.activeProjectFilter : "all",
+          showArchived: Boolean(parsed.showArchived),
           currentView: typeof parsed.currentView === "string" ? parsed.currentView : "work",
           calView: ["month","week","list"].includes(parsed.calView) ? parsed.calView : "month",
           filterEventType: typeof parsed.filterEventType === "string" ? parsed.filterEventType : "all",
@@ -3264,6 +3332,7 @@
     }
 
     const state = loadState();
+    normalizeWorkspace();
 
     const shell = document.getElementById("shell");
     const statsGrid = document.getElementById("statsGrid");
@@ -3391,6 +3460,18 @@
         members: state.members,
         tasks: state.tasks,
         events: state.events,
+        projects: state.projects,
+        savedFilters: state.savedFilters,
+        taskTemplates: state.taskTemplates,
+        trashTasks: state.trashTasks,
+        trashEvents: state.trashEvents,
+        trashMembers: state.trashMembers,
+        taskView: state.taskView,
+        listSort: state.listSort,
+        listGroup: state.listGroup,
+        visibleColumns: state.visibleColumns,
+        activeProjectFilter: state.activeProjectFilter,
+        showArchived: state.showArchived,
         currentView: state.currentView,
         calView: state.calView,
         filterEventType: state.filterEventType,
@@ -3420,7 +3501,19 @@
         managerTab: state.managerTab,
         members: state.members,
         tasks: state.tasks,
-        events: state.events
+        events: state.events,
+        projects: state.projects,
+        savedFilters: state.savedFilters,
+        taskTemplates: state.taskTemplates,
+        trashTasks: state.trashTasks,
+        trashEvents: state.trashEvents,
+        trashMembers: state.trashMembers,
+        taskView: state.taskView,
+        listSort: state.listSort,
+        listGroup: state.listGroup,
+        visibleColumns: state.visibleColumns,
+        activeProjectFilter: state.activeProjectFilter,
+        showArchived: state.showArchived
       };
     }
 
@@ -3479,6 +3572,10 @@
         members: JSON.parse(JSON.stringify(state.members)),
         tasks: JSON.parse(JSON.stringify(state.tasks)),
         events: JSON.parse(JSON.stringify(state.events)),
+        projects: JSON.parse(JSON.stringify(state.projects || [])),
+        trashTasks: JSON.parse(JSON.stringify(state.trashTasks || [])),
+        trashEvents: JSON.parse(JSON.stringify(state.trashEvents || [])),
+        trashMembers: JSON.parse(JSON.stringify(state.trashMembers || [])),
         selectedMemberId: state.selectedMemberId,
         selectedTaskId: state.selectedTaskId,
         reportTitle: state.reportTitle,
@@ -3510,6 +3607,10 @@
       state.members = undoSnapshot.members;
       state.tasks = undoSnapshot.tasks;
       state.events = undoSnapshot.events;
+      state.projects = undoSnapshot.projects || [];
+      state.trashTasks = undoSnapshot.trashTasks || [];
+      state.trashEvents = undoSnapshot.trashEvents || [];
+      state.trashMembers = undoSnapshot.trashMembers || [];
       state.selectedMemberId = undoSnapshot.selectedMemberId;
       state.selectedTaskId = undoSnapshot.selectedTaskId;
       state.reportTitle = undoSnapshot.reportTitle;
@@ -3651,6 +3752,19 @@
       state.members = Array.isArray(data.members) ? data.members : [];
       state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
       state.events = Array.isArray(data.events) ? data.events : [];
+      state.projects = Array.isArray(data.projects) ? data.projects : [];
+      state.savedFilters = Array.isArray(data.savedFilters) ? data.savedFilters : [];
+      state.taskTemplates = Array.isArray(data.taskTemplates) ? data.taskTemplates : [];
+      state.trashTasks = Array.isArray(data.trashTasks) ? data.trashTasks : [];
+      state.trashEvents = Array.isArray(data.trashEvents) ? data.trashEvents : [];
+      state.trashMembers = Array.isArray(data.trashMembers) ? data.trashMembers : [];
+      state.taskView = ["list", "board", "gantt"].includes(data.taskView) ? data.taskView : "list";
+      state.listSort = typeof data.listSort === "string" ? data.listSort : "due";
+      state.listGroup = typeof data.listGroup === "string" ? data.listGroup : "none";
+      state.visibleColumns = Array.isArray(data.visibleColumns) && data.visibleColumns.length ? data.visibleColumns : [...defaultState.visibleColumns];
+      state.activeProjectFilter = typeof data.activeProjectFilter === "string" ? data.activeProjectFilter : "all";
+      state.showArchived = Boolean(data.showArchived);
+      normalizeWorkspace();
       return true;
     }
 
@@ -4011,6 +4125,55 @@
       return getLocalDateString(date);
     }
 
+    function normalizeTaskRecord(task) {
+      if (!task || typeof task !== "object") return task;
+      task.description = typeof task.description === "string" ? task.description : "";
+      task.tags = Array.isArray(task.tags) ? task.tags.filter(Boolean).map(String) : [];
+      task.projectId = typeof task.projectId === "string" ? task.projectId : "";
+      task.collaboratorIds = Array.isArray(task.collaboratorIds) ? task.collaboratorIds : [];
+      task.checklist = Array.isArray(task.checklist) ? task.checklist : [];
+      task.comments = Array.isArray(task.comments) ? task.comments : [];
+      task.activity = Array.isArray(task.activity) ? task.activity : [];
+      task.links = Array.isArray(task.links) ? task.links : [];
+      task.blocked = Boolean(task.blocked);
+      task.risk = Boolean(task.risk);
+      task.archived = Boolean(task.archived);
+      task.deleted = Boolean(task.deleted);
+      task.repeat = ["none", "daily", "weekly", "monthly"].includes(task.repeat) ? task.repeat : "none";
+      return task;
+    }
+
+    function normalizeMemberRecord(member) {
+      if (!member || typeof member !== "object") return member;
+      member.active = member.active !== false;
+      member.role = typeof member.role === "string" ? member.role : "";
+      member.note = typeof member.note === "string" ? member.note : "";
+      return member;
+    }
+
+    function normalizeWorkspace() {
+      state.projects = Array.isArray(state.projects) ? state.projects : [];
+      state.savedFilters = Array.isArray(state.savedFilters) ? state.savedFilters : [];
+      state.taskTemplates = Array.isArray(state.taskTemplates) ? state.taskTemplates : [];
+      state.trashTasks = Array.isArray(state.trashTasks) ? state.trashTasks : [];
+      state.trashEvents = Array.isArray(state.trashEvents) ? state.trashEvents : [];
+      state.trashMembers = Array.isArray(state.trashMembers) ? state.trashMembers : [];
+      state.members = (state.members || []).map(normalizeMemberRecord);
+      state.tasks = (state.tasks || []).map(normalizeTaskRecord);
+      state.trashTasks = state.trashTasks.map(normalizeTaskRecord);
+    }
+
+    function logTaskActivity(task, text) {
+      if (!task) return;
+      normalizeTaskRecord(task);
+      task.activity.unshift({
+        id: "a" + Date.now() + Math.random().toString(16).slice(2, 6),
+        text,
+        at: new Date().toISOString()
+      });
+      task.activity = task.activity.slice(0, 40);
+    }
+
     function normalizeTaskDates(task) {
       if (!task.start) {
         task.start = task.startDate || task.due || TODAY;
@@ -4073,8 +4236,20 @@
       return state.members.find((member) => member.id === memberId) || null;
     }
 
+    function isLiveTask(task) {
+      return task && !task.deleted && (state.showArchived || !task.archived);
+    }
+
+    function getLiveTasks() {
+      return state.tasks.filter(isLiveTask);
+    }
+
+    function getActiveMembers() {
+      return state.members.filter((member) => member && member.active !== false);
+    }
+
     function getTasksByMember(memberId) {
-      return sortTasks(state.tasks.filter((task) => task.memberId === memberId));
+      return sortTasks(getLiveTasks().filter((task) => task.memberId === memberId));
     }
 
     function getSelectedMember() {
@@ -4121,7 +4296,29 @@
           task.progress = 95;
         }
         normalizeTaskLifecycle(task, TODAY);
+        if (task.status === "done" && task.repeat && task.repeat !== "none") {
+          const nextStart = task.repeat === "daily" ? getDateOffset(1) : task.repeat === "weekly" ? getDateOffset(7) : getDateOffset(30);
+          const span = Math.max(0, Math.round((new Date(task.due + "T00:00:00") - new Date((task.start || task.due) + "T00:00:00")) / 86400000));
+          const nextDueDate = new Date(nextStart + "T00:00:00");
+          nextDueDate.setDate(nextDueDate.getDate() + span);
+          const nextTask = normalizeTaskRecord({
+            ...JSON.parse(JSON.stringify(task)),
+            id: "t" + Date.now(),
+            start: nextStart,
+            due: getLocalDateString(nextDueDate),
+            status: "todo",
+            progress: 0,
+            completedAt: "",
+            createdAt: TODAY,
+            updatedAt: TODAY,
+            comments: [],
+            activity: []
+          });
+          logTaskActivity(nextTask, "由重复任务自动生成");
+          state.tasks.unshift(nextTask);
+        }
       }
+      logTaskActivity(task, "更新了" + field);
       task.updatedAt = TODAY;
       state.selectedMemberId = task.memberId;
       state.selectedTaskId = task.id;
@@ -4268,7 +4465,8 @@
         ? state.activeStatusFilters
         : defaultState.activeStatusFilters;
       const keyword = String(state.taskSearch || "").trim().toLowerCase();
-      return sortTasks(state.tasks).filter((task) => {
+      const projectFilter = state.activeProjectFilter || "all";
+      return sortTasks(getLiveTasks()).filter((task) => {
         const effectiveStatus = getEffectiveTaskStatus(task);
         const statusMatched = state.dueFilter === "overdue"
           ? effectiveStatus === "delayed"
@@ -4276,11 +4474,21 @@
         const memberMatched = state.activeMemberFilter === "all" || task.memberId === state.activeMemberFilter;
         const taskStart = normalizeTaskDates(task).start || task.due || TODAY;
         const startMatched = !startRange || (taskStart >= startRange[0] && taskStart <= startRange[1]);
-        const searchMatched = !keyword || String(task.title || "").toLowerCase().includes(keyword);
+        const haystack = [task.title, task.description, ...(task.tags || [])].join(" ").toLowerCase();
+        const searchMatched = !keyword || haystack.includes(keyword);
         const dueMatched = state.dueFilter === "today"
           ? (normalizeTaskDates(task).due === TODAY && task.status !== "done")
           : true;
-        return statusMatched && memberMatched && startMatched && searchMatched && dueMatched;
+        const projectMatched = projectFilter === "all" || (projectFilter === "none" ? !task.projectId : task.projectId === projectFilter);
+        return statusMatched && memberMatched && startMatched && searchMatched && dueMatched && projectMatched;
+      }).sort((a, b) => {
+        if (state.listSort === "priority") {
+          const score = { urgent: 0, high: 1, medium: 2, low: 3 };
+          return (score[a.priority] || 9) - (score[b.priority] || 9);
+        }
+        if (state.listSort === "progress") return Number(b.progress || 0) - Number(a.progress || 0);
+        if (state.listSort === "member") return String(a.memberId).localeCompare(String(b.memberId));
+        return String(a.due || "").localeCompare(String(b.due || ""));
       });
     }
 
@@ -4363,13 +4571,14 @@
     }
 
     function getTeamMetrics() {
-      const total = state.tasks.length;
-      const done = state.tasks.filter((task) => getEffectiveTaskStatus(task) === "done").length;
-      const doing = state.tasks.filter((task) => getEffectiveTaskStatus(task) === "doing").length;
-      const todo = state.tasks.filter((task) => getEffectiveTaskStatus(task) === "todo").length;
-      const delayed = state.tasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length;
-      const dueToday = state.tasks.filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done").length;
-      const avgProgress = total ? Math.round(state.tasks.reduce((sum, task) => sum + Number(task.progress || 0), 0) / total) : 0;
+      const liveTasks = getLiveTasks();
+      const total = liveTasks.length;
+      const done = liveTasks.filter((task) => getEffectiveTaskStatus(task) === "done").length;
+      const doing = liveTasks.filter((task) => getEffectiveTaskStatus(task) === "doing").length;
+      const todo = liveTasks.filter((task) => getEffectiveTaskStatus(task) === "todo").length;
+      const delayed = liveTasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length;
+      const dueToday = liveTasks.filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done").length;
+      const avgProgress = total ? Math.round(liveTasks.reduce((sum, task) => sum + Number(task.progress || 0), 0) / total) : 0;
       return { total, done, doing, todo, delayed, dueToday, avgProgress };
     }
 
@@ -4418,8 +4627,10 @@
 
     function renderFollowBoard() {
       if (!followBoard) return;
-      const dueToday = sortTasks(state.tasks.filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done")).slice(0, 5);
-      const delayed = sortTasks(state.tasks.filter((task) => getEffectiveTaskStatus(task) === "delayed")).slice(0, 5);
+      const dueTodayAll = sortTasks(getLiveTasks().filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done"));
+      const delayedAll = sortTasks(getLiveTasks().filter((task) => getEffectiveTaskStatus(task) === "delayed"));
+      const dueToday = dueTodayAll.slice(0, 5);
+      const delayed = delayedAll.slice(0, 5);
       const renderList = (tasks, emptyText) => tasks.length
         ? tasks.map((task) => {
             const member = getMemberById(task.memberId);
@@ -4431,16 +4642,43 @@
         : `<p class="section-note">${emptyText}</p>`;
       followBoard.innerHTML = `
         <article class="follow-card">
-          <h3>今天到期</h3>
+          <div class="follow-card-head">
+            <h3>今天到期 · ${dueTodayAll.length}</h3>
+            ${dueTodayAll.length > 5 ? `<button class="text-action" type="button" data-follow-all="today">查看全部</button>` : ""}
+          </div>
           ${renderList(dueToday, "今天没有到期未完成的任务。")}
         </article>
         <article class="follow-card">
-          <h3>已延期，需要跟进</h3>
+          <div class="follow-card-head">
+            <h3>已延期，需要跟进 · ${delayedAll.length}</h3>
+            ${delayedAll.length > 5 ? `<button class="text-action" type="button" data-follow-all="overdue">查看全部</button>` : ""}
+          </div>
           ${renderList(delayed, "当前没有延期任务。")}
         </article>
       `;
       followBoard.querySelectorAll("[data-follow-task]").forEach((button) => {
-        button.addEventListener("click", () => openEditTaskDialog(button.dataset.followTask));
+        button.addEventListener("click", () => {
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) {
+            window.DWMFeatures.openTaskDetail(button.dataset.followTask);
+          } else {
+            openEditTaskDialog(button.dataset.followTask);
+          }
+        });
+      });
+      followBoard.querySelectorAll("[data-follow-all]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.dataset.followAll === "today") {
+            state.dueFilter = "today";
+          } else {
+            state.dueFilter = "all";
+            state.activeStatusFilters = ["delayed"];
+            state.activeFilter = "delayed";
+          }
+          saveState();
+          renderFilters();
+          renderTaskTable();
+          document.querySelector(".task-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       });
     }
 
@@ -4704,7 +4942,7 @@
 
       memberSection.innerHTML = `
         <section class="member-grid">
-          ${state.members.map((member, index) => {
+          ${getActiveMembers().map((member, index) => {
             const allTasks = getTasksByMember(member.id);
             const tasks = allTasks.filter((task) => task.status !== "done");
             const delayedCount = allTasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length;
@@ -4969,7 +5207,7 @@
                       ${state.members.map((m) => `<option value="${m.id}" ${m.id === task.memberId ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}
                     </select>
                   </td>
-                  <td>${escapeHtml(task.title)}</td>
+                  <td><button class="task-title-button" type="button" data-open-task="${task.id}">${task.blocked ? "阻塞 · " : ""}${task.risk ? "风险 · " : ""}${escapeHtml(task.title)}</button></td>
                   <td>
                     <select class="table-task-select ${getPrioritySelectClass(task.priority)}" data-task-select="priority" data-task-id="${task.id}" aria-label="修改优先级">
                       ${renderSelectOptions(priorityMeta, task.priority)}
@@ -5041,6 +5279,16 @@
         cell.addEventListener("dblclick", (event) => {
           event.stopPropagation();
           openDateEditor(cell);
+        });
+      });
+      taskTableWrap.querySelectorAll("[data-open-task]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) {
+            window.DWMFeatures.openTaskDetail(button.dataset.openTask);
+          } else {
+            openEditTaskDialog(button.dataset.openTask);
+          }
         });
       });
       taskTableWrap.querySelectorAll("[data-edit-task]").forEach((button) => {
@@ -5309,6 +5557,8 @@
         updatedAt: TODAY
       };
       normalizeTaskLifecycle(newTask, TODAY);
+      normalizeTaskRecord(newTask);
+      logTaskActivity(newTask, "创建任务");
 
       state.tasks.unshift(newTask);
       state.selectedMemberId = memberId;
@@ -5373,6 +5623,19 @@
       showToast("已生成 " + created + " 条测试任务");
     }
 
+    function formatChineseDate(value) {
+      if (!value) return "";
+      const parts = value.split("-");
+      return parts.length === 3 ? parts[0] + "年" + Number(parts[1]) + "月" + Number(parts[2]) + "日" : value;
+    }
+
+    function updateDialogDateHints() {
+      const startHint = document.getElementById("dialogStartDateHint");
+      const dueHint = document.getElementById("dialogDueDateHint");
+      if (startHint) startHint.textContent = formatChineseDate(document.getElementById("dialogStartDate").value);
+      if (dueHint) dueHint.textContent = formatChineseDate(document.getElementById("dialogDueDate").value);
+    }
+
     function openTaskDialog(memberId) {
       const member = getMemberById(memberId);
       if (!member) {
@@ -5389,6 +5652,7 @@
       dialogTaskForm.reset();
       document.getElementById("dialogStartDate").value = TODAY;
       document.getElementById("dialogDueDate").value = TODAY;
+      updateDialogDateHints();
       document.getElementById("dialogPriority").value = "medium";
       document.getElementById("dialogTaskStatus").value = "todo";
       taskDialogBackdrop.classList.remove("hidden");
@@ -5415,6 +5679,7 @@
       document.getElementById("dialogTaskName").value = task.title;
       document.getElementById("dialogStartDate").value = task.start || TODAY;
       document.getElementById("dialogDueDate").value = task.due || TODAY;
+      updateDialogDateHints();
       document.getElementById("dialogPriority").value = task.priority || "medium";
       document.getElementById("dialogTaskStatus").value = task.status || "todo";
       taskDialogBackdrop.classList.remove("hidden");
@@ -5550,6 +5815,8 @@
       }
       offerUndo("任务已删除，可撤销");
       const memberId = task.memberId;
+      state.trashTasks = state.trashTasks || [];
+      state.trashTasks.unshift(Object.assign({}, task, { deleted: true, deletedAt: new Date().toISOString() }));
       state.tasks = state.tasks.filter((item) => item.id !== task.id);
       updateMemberSnapshot(memberId);
       ensureSelection();
@@ -5577,6 +5844,11 @@
         return;
       }
       offerUndo("员工及其任务已删除，可撤销");
+      const removedTasks = state.tasks.filter((task) => task.memberId === member.id);
+      state.trashMembers = state.trashMembers || [];
+      state.trashTasks = state.trashTasks || [];
+      state.trashMembers.unshift(Object.assign({}, member, { deletedAt: new Date().toISOString() }));
+      removedTasks.forEach((task) => state.trashTasks.unshift(Object.assign({}, task, { deleted: true, deletedAt: new Date().toISOString() })));
       state.members = state.members.filter((item) => item.id !== member.id);
       state.tasks = state.tasks.filter((task) => task.memberId !== member.id);
       ensureSelection();
@@ -6431,16 +6703,18 @@
       const completionTrendItems = getTrendByDateItems(visibleTasks);
       const createdTrendItems = getCreatedTrendByDateItems(visibleTasks);
       const workloadDone = metrics.total ? Math.round(metrics.done / metrics.total * 100) : 0;
-      const workhourItems = [
-        { label: "工时总数", value: metrics.total * 2, color: "#31a8f0" },
-        { label: "人均任务工时", value: state.members.length ? Math.round(metrics.total * 2 / state.members.length) : 0, color: "#5bd45b" },
-        { label: "已报工任务时长", value: metrics.done * 2, color: "#ef5b5b" },
-        { label: "未报工任务时长", value: Math.max(0, metrics.total * 2 - metrics.done * 2), color: "#ef5b5b" }
-      ];
+      const dueSoonExclusive = visibleTasks.filter((task) => {
+        const due = normalizeTaskDates(task).due;
+        return task.status !== "done" && due > TODAY && due <= getDateOffset(3);
+      }).length;
+      const dueWeekExclusive = visibleTasks.filter((task) => {
+        const due = normalizeTaskDates(task).due;
+        return task.status !== "done" && due > getDateOffset(3) && due <= getDateOffset(7);
+      }).length;
       const timeItems = [
         { label: "今日到期", value: metrics.dueToday, color: "#31a8f0" },
-        { label: "三天内到期", value: metrics.dueThreeDays, color: "#5bd45b" },
-        { label: "七天内到期", value: metrics.dueSevenDays, color: "#d65cff" },
+        { label: "1至3天内到期", value: dueSoonExclusive, color: "#5bd45b" },
+        { label: "4至7天内到期", value: dueWeekExclusive, color: "#d65cff" },
         { label: "已延期", value: metrics.delayed, color: "#ef5b5b" }
       ];
 
@@ -6486,7 +6760,7 @@
             </article>
             <article class="manager-card chart-card">
               <h3>到期分布</h3>
-              ${renderDonutWithLabels(timeItems, "时间")}
+              ${renderAxisBars(timeItems)}
             </article>
           </div>
         </div>
@@ -6638,14 +6912,19 @@
         const ds = getLocalDateString(cd);
         const isOther = cd.getMonth() !== month, isToday = ds === TODAY;
         const evs = getEventsOnDate(ds).filter((e) => e.status !== "cancelled");
+        const dueTasks = getLiveTasks().filter((task) => normalizeTaskDates(task).due === ds && task.status !== "done");
         html += `<div class="calendar-day ${isOther ? "other-month" : ""} ${isToday ? "today" : ""}" data-date="${ds}">`;
         html += `<div class="calendar-day-num">${cd.getDate()}</div>`;
-        evs.slice(0, 3).forEach((ev) => {
+        dueTasks.slice(0, 2).forEach((task) => {
+          html += `<span class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#c56a00">截止 · ${escapeHtml(task.title)}</span>`;
+        });
+        evs.slice(0, 2).forEach((ev) => {
           const cls = ev.status === "done" ? "done" : "";
           html += `<span class="event-chip ${cls}" data-event-id="${ev.id}" style="background:${getEventColor(ev.type)}">`;
           html += (ev.startTime ? ev.startTime + " " : "") + escapeHtml(ev.title) + "</span>";
         });
-        if (evs.length > 3) html += `<div class="event-more" data-date="${ds}">+${evs.length - 3} 更多</div>`;
+        const extraCount = Math.max(0, dueTasks.length - 2) + Math.max(0, evs.length - 2);
+        if (extraCount) html += `<div class="event-more" data-date="${ds}">+${extraCount} 更多</div>`;
         html += "</div>";
       }
       html += "</div></div>";
@@ -6656,8 +6935,14 @@
           openEventDialog(cell.dataset.date);
         });
       });
-      eventCalendarWrap.querySelectorAll(".event-chip").forEach((chip) => {
+      eventCalendarWrap.querySelectorAll(".event-chip[data-event-id]").forEach((chip) => {
         chip.addEventListener("click", (e) => { e.stopPropagation(); showEventDetail(chip.dataset.eventId); });
+      });
+      eventCalendarWrap.querySelectorAll(".task-due-chip").forEach((chip) => {
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(chip.dataset.taskId);
+        });
       });
       eventCalendarWrap.querySelectorAll(".event-more").forEach((more) => {
         more.addEventListener("click", (e) => { e.stopPropagation(); openEventDialog(more.dataset.date); });
@@ -6884,8 +7169,20 @@
       saveState(); closeEventDialog(); renderEventsView();
     }
 
-    function deleteEvent() {
+    async function deleteEvent() {
       if (!editingEventId) return;
+      const ev = state.events.find((x) => x.id === editingEventId);
+      if (!ev) return;
+      const confirmed = await showConfirmDialog(
+        "删除这个事件？",
+        "将删除事件“" + ev.title + "”。删除后可以撤销，也可在回收站找回。",
+        "删除事件",
+        true
+      );
+      if (!confirmed) return;
+      offerUndo("事件已删除，可撤销");
+      state.trashEvents = state.trashEvents || [];
+      state.trashEvents.unshift(Object.assign({}, ev, { deletedAt: new Date().toISOString() }));
       state.events = state.events.filter((x) => x.id !== editingEventId);
       saveState(); closeEventDialog(); renderEventsView();
       showToast("事件已删除");
@@ -6951,6 +7248,8 @@
         renderMembers();
       });
       dialogTaskForm.addEventListener("submit", addDialogTask);
+      document.getElementById("dialogStartDate").addEventListener("change", updateDialogDateHints);
+      document.getElementById("dialogDueDate").addEventListener("change", updateDialogDateHints);
       document.getElementById("dialogAssignMember").addEventListener("change", () => {
         const member = getMemberById(document.getElementById("dialogAssignMember").value);
         if (!member) return;
@@ -7113,6 +7412,7 @@
       if (!Array.isArray(state.activeStatusFilters) || !state.activeStatusFilters.length) {
         state.activeStatusFilters = [...defaultState.activeStatusFilters];
       }
+      normalizeWorkspace();
       state.tasks.forEach((task) => {
         normalizeTaskDates(task);
         task.createdAt = task.createdAt || task.start || task.updatedAt || TODAY;
@@ -7127,6 +7427,9 @@
       renderMembers();
       renderFilters();
       renderTaskTable();
+      if (window.DWMFeatures && window.DWMFeatures.afterRender) {
+        window.DWMFeatures.afterRender();
+      }
       renderTaskManager();
       renderProfileCard();
       renderSideEvents();
@@ -7145,6 +7448,34 @@
     });
     setInterval(checkReminders, 30000);
     initializeCloud();
+    window.DWM = {
+      state,
+      TODAY,
+      saveState,
+      render,
+      showToast,
+      showConfirmDialog,
+      offerUndo,
+      escapeHtml,
+      getMemberById,
+      getActiveMembers,
+      getLiveTasks,
+      getVisibleTasks,
+      getEffectiveTaskStatus,
+      normalizeTaskDates,
+      normalizeTaskRecord,
+      logTaskActivity,
+      openEditTaskDialog,
+      openInspectDialog,
+      openTaskDialog,
+      updateTaskField,
+      createTask,
+      getDateOffset,
+      statusMeta,
+      priorityMeta,
+      renderEventsView
+    };
   </script>
+  <script src="features.js"></script>
 </body>
 </html>
