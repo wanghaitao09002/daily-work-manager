@@ -1249,6 +1249,7 @@
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     .task-table th:nth-child(1),
@@ -6380,6 +6381,11 @@
         renderMembers();
       });
       dialogTaskForm.addEventListener("submit", addDialogTask);
+      document.getElementById("dialogAssignMember").addEventListener("change", () => {
+        const member = getMemberById(document.getElementById("dialogAssignMember").value);
+        if (!member) return;
+        taskDialogAssignee.textContent = (editingTaskId ? "正在编辑：" : "分配给：") + member.name;
+      });
       closeTaskDialogButton.addEventListener("click", closeTaskDialog);
       taskDialogBackdrop.addEventListener("click", (event) => {
         if (event.target === taskDialogBackdrop) {
