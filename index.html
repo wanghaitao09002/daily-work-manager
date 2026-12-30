@@ -1891,6 +1891,214 @@
       .event-form-grid { grid-template-columns: 1fr; }
       .top-nav { padding: 10px 16px 0; }
     }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .compact-button {
+      width: auto;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-card .empty-form {
+      display: grid;
+      gap: 10px;
+      max-width: 420px;
+      margin: 16px auto 0;
+      text-align: left;
+    }
+
+    .empty-card .empty-form .split-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .member-task-add {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .member-task-add .task-plus {
+      color: var(--primary);
+    }
+
+    .member-role-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .text-action,
+    .row-action {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .row-action {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(69, 103, 247, 0.08);
+    }
+
+    .row-action:hover,
+    .text-action:hover {
+      text-decoration: underline;
+    }
+
+    .task-search-input {
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .quick-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .edit-hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .date-edit-button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .date-edit-button:hover {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .panel-fold {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      margin-bottom: 10px;
+      padding: 0;
+    }
+
+    .panel-fold > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .panel-fold > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .panel-fold > summary::after {
+      content: "展开";
+      float: right;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .panel-fold[open] > summary::after {
+      content: "收起";
+    }
+
+    .panel-fold .panel-fold-body {
+      padding: 0 12px 12px;
+    }
+
+    .cloud-session-box {
+      display: none;
+      gap: 8px;
+    }
+
+    .cloud-session-box.is-visible {
+      display: grid;
+    }
+
+    .cloud-login-box.is-hidden {
+      display: none;
+    }
+
+    .undo-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(-50%);
+      padding: 12px 16px;
+      border-radius: 14px;
+      color: #fff;
+      background: rgba(31, 42, 61, 0.94);
+      box-shadow: 0 18px 40px rgba(31, 42, 61, 0.18);
+    }
+
+    .undo-bar.show {
+      display: flex;
+    }
+
+    .undo-bar button {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: #1f2a3d;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .confirm-actions .ghost-button,
+    .confirm-actions .danger-button,
+    .confirm-actions .primary-button {
+      width: auto;
+      min-width: 88px;
+    }
+
+    .conflict-summary {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -1911,25 +2119,36 @@
         <div>
           <h2>员工看板</h2>
         </div>
-        <label class="board-column-control" for="memberColumnSelect">
-          每行
-          <select class="board-column-select" id="memberColumnSelect">
-            <option value="1">1列</option>
-            <option value="2">2列</option>
-            <option value="3">3列</option>
-            <option value="4">4列</option>
-          </select>
-        </label>
+        <div class="header-actions">
+          <button class="primary-button compact-button" id="boardAddMemberButton" type="button">新增员工</button>
+          <label class="board-column-control" for="memberColumnSelect">
+            每行
+            <select class="board-column-select" id="memberColumnSelect">
+              <option value="1">1列</option>
+              <option value="2">2列</option>
+              <option value="3">3列</option>
+              <option value="4">4列</option>
+            </select>
+          </label>
+        </div>
       </div>
       <section id="memberSection"></section>
 
       <article class="panel">
-        <div class="panel-header" style="display:flex;align-items:baseline;gap:12px;">
-          <h3 style="margin:0;">任务清单</h3>
-          <p class="table-caption" id="tableCaption" style="margin:0;"></p>
+        <div class="panel-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+            <h3 style="margin:0;">任务清单</h3>
+            <p class="table-caption" id="tableCaption" style="margin:0;"></p>
+          </div>
+          <button class="primary-button compact-button" id="boardAddTaskButton" type="button">新增任务</button>
         </div>
         <div class="task-filter-toolbar" style="border:none !important;box-shadow:none !important;background:#fff !important;">
           <div class="filter-row" id="filterRow" style="border:none !important;box-shadow:none !important;background:#fff !important;"></div>
+          <div class="quick-filter-row" id="quickFilterRow">
+            <button class="filter-chip" type="button" data-due-filter="today">今天到期</button>
+            <button class="filter-chip" type="button" data-due-filter="overdue">已延期</button>
+            <input class="task-search-input" id="taskSearchInput" type="search" placeholder="搜索任务名称" aria-label="搜索任务名称">
+          </div>
           <div class="start-filter" id="startFilterWrap">
             <span>开始时间</span>
             <select class="employee-filter-select" id="startDateFilter">
@@ -1947,6 +2166,7 @@
             <select class="employee-filter-select" id="employeeFilter"></select>
           </label>
         </div>
+        <p class="edit-hint">点击日期可直接修改；点“编辑”可改任务名称、时间和岗位安排。双击任务也可以打开编辑。</p>
         <div id="taskTableWrap"></div>
       </article>
 
@@ -1966,10 +2186,39 @@
       <div class="side-top">
         <div>
           <h2>管理面板</h2>
-          <p class="side-note">可在这里查看概况、新增员工、更新进度和导出报表。</p>
+          <p class="side-note">常用操作在上方。云端同步和备份已收起，需要时再展开。</p>
         </div>
         <button class="close-button" id="togglePanelButton" type="button" aria-label="收起右侧面板">×</button>
       </div>
+
+      <section class="panel form-card">
+        <div class="panel-header">
+          <div>
+            <h3>新增员工</h3>
+            <p class="panel-subtitle">填写姓名后即可加入看板，再为员工分配任务。</p>
+          </div>
+        </div>
+        <form id="memberForm">
+          <div class="field">
+            <label for="memberName">员工姓名</label>
+            <input id="memberName" name="memberName" type="text" placeholder="例如：张三" required>
+          </div>
+          <div class="field">
+            <label for="memberRole">岗位/职责</label>
+            <input id="memberRole" name="memberRole" type="text" placeholder="例如：前端开发 / 测试 / 采购">
+          </div>
+          <div class="field">
+            <label for="memberNote">备注</label>
+            <textarea id="memberNote" name="memberNote" rows="2" placeholder="可记录当前负责方向或说明"></textarea>
+          </div>
+          <button class="primary-button" type="submit">添加员工</button>
+        </form>
+        <div class="field">
+          <label for="deleteMemberSelect">删除员工</label>
+          <select id="deleteMemberSelect"></select>
+        </div>
+        <button class="danger-button" id="deleteMemberButton" type="button">删除选中员工</button>
+      </section>
 
       <section class="profile-card" id="profileCard"></section>
 
@@ -1999,82 +2248,6 @@
       <section class="panel form-card">
         <div class="panel-header">
           <div>
-            <h3>云端同步</h3>
-            <p class="panel-subtitle">登录后，员工和任务会保存到云端，换电脑打开也能同步。</p>
-          </div>
-        </div>
-        <span class="cloud-status is-warning" id="cloudStatus">云端未配置，当前仅本机保存。</span>
-        <div class="field">
-          <label for="cloudEmail">账号邮箱</label>
-          <input id="cloudEmail" type="email" autocomplete="email" placeholder="请输入邮箱">
-        </div>
-        <div class="field">
-          <label for="cloudPassword">登录密码</label>
-          <div style="position:relative;">
-            <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="请输入密码" style="padding-right:40px;">
-            <button type="button" id="togglePasswordBtn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#6b758b;padding:4px;" aria-label="显示密码">👁</button>
-          </div>
-        </div>
-        <div class="split-actions">
-          <button class="primary-button" id="cloudLoginButton" type="button">登录同步</button>
-          <button class="ghost-button" id="cloudRegisterButton" type="button" onclick="document.getElementById('registerDialogBackdrop')?.classList.remove('hidden')">注册账号</button>
-        </div>
-        <div class="button-row">
-          <button class="ghost-button" id="cloudSaveButton" type="button">本地保存到云端</button>
-          <button class="ghost-button" id="cloudLoadButton" type="button">云端同步到本地</button>
-          <button class="ghost-button" id="cloudPasswordButton" type="button">修改登录密码</button>
-          <button class="danger-button" id="cloudLogoutButton" type="button">退出云端账号</button>
-        </div>
-      </section>
-
-
-      <section class="panel form-card">
-        <div class="panel-header">
-          <div>
-            <h3>新增/删减员工</h3>
-            <p class="panel-subtitle">可新增员工，也可选择员工后删除其资料和任务。</p>
-          </div>
-        </div>
-        <form id="memberForm">
-          <div class="field">
-            <label for="memberName">员工姓名</label>
-            <input id="memberName" name="memberName" type="text" placeholder="例如：张三" required>
-          </div>
-          <div class="field">
-            <label for="memberRole">岗位/职责</label>
-            <input id="memberRole" name="memberRole" type="text" placeholder="例如：前端开发 / 测试 / 采购">
-          </div>
-          <div class="field">
-            <label for="memberNote">备注</label>
-            <textarea id="memberNote" name="memberNote" rows="2" placeholder="可记录当前负责方向或说明"></textarea>
-          </div>
-          <button class="primary-button" type="submit">添加员工</button>
-        </form>
-        <div class="field">
-          <label for="deleteMemberSelect">删除员工</label>
-          <select id="deleteMemberSelect"></select>
-        </div>
-        <button class="danger-button" id="deleteMemberButton" type="button">删除选中员工</button>
-      </section>
-
-
-      <section class="panel form-card">
-        <div class="panel-header">
-          <div>
-            <h3>数据备份 / 恢复</h3>
-            <p class="panel-subtitle">新增员工和任务默认保存在浏览器本地，清缓存前请先导出备份。</p>
-          </div>
-        </div>
-        <div class="split-actions">
-          <button class="primary-button" id="exportDataButton" type="button">导出数据备份</button>
-          <button class="ghost-button" id="importDataButton" type="button">导入数据恢复</button>
-        </div>
-        <input class="import-file-input" id="importDataInput" type="file" accept="application/json,.json">
-      </section>
-
-      <section class="panel form-card">
-        <div class="panel-header">
-          <div>
             <h3>日报 / 周报导出</h3>
             <p class="panel-subtitle">按当前选中员工生成汇报内容，也可以打印团队完成情况。</p>
           </div>
@@ -2094,6 +2267,50 @@
           <button class="primary-button" id="printBoardButton" type="button">打印团队完成情况</button>
         </div>
       </section>
+
+      <details class="panel-fold" id="cloudSyncFold">
+        <summary>云端同步</summary>
+        <div class="panel-fold-body">
+          <p class="panel-subtitle">登录后，改动会自动保存到云端。如果本机和云端都有数据，会先请你选择保留哪一份。</p>
+          <span class="cloud-status is-warning" id="cloudStatus">云端未配置，当前仅本机保存。</span>
+          <div class="cloud-login-box" id="cloudLoginBox">
+            <div class="field">
+              <label for="cloudEmail">账号邮箱</label>
+              <input id="cloudEmail" type="email" autocomplete="email" placeholder="请输入邮箱">
+            </div>
+            <div class="field">
+              <label for="cloudPassword">登录密码</label>
+              <div style="position:relative;">
+                <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="请输入密码" style="padding-right:40px;">
+                <button type="button" id="togglePasswordBtn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#6b758b;padding:4px;" aria-label="显示密码">👁</button>
+              </div>
+            </div>
+            <div class="split-actions">
+              <button class="primary-button" id="cloudLoginButton" type="button">登录</button>
+              <button class="ghost-button" id="cloudRegisterButton" type="button">注册账号</button>
+            </div>
+          </div>
+          <div class="cloud-session-box" id="cloudSessionBox">
+            <p class="panel-subtitle" id="cloudAccountLabel">已登录</p>
+            <button class="ghost-button" id="cloudSaveButton" type="button">立即保存到云端</button>
+            <button class="ghost-button" id="cloudLoadButton" type="button">用云端数据替换本机</button>
+            <button class="ghost-button" id="cloudPasswordButton" type="button">修改登录密码</button>
+            <button class="danger-button" id="cloudLogoutButton" type="button">退出云端账号</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel-fold" id="backupFold">
+        <summary>数据备份 / 恢复</summary>
+        <div class="panel-fold-body">
+          <p class="panel-subtitle">员工和任务默认保存在浏览器本地。导入备份会覆盖当前数据，导入前会先确认。</p>
+          <div class="split-actions">
+            <button class="primary-button" id="exportDataButton" type="button">导出数据备份</button>
+            <button class="ghost-button" id="importDataButton" type="button">导入数据恢复</button>
+          </div>
+          <input class="import-file-input" id="importDataInput" type="file" accept="application/json,.json">
+        </div>
+      </details>
     </aside>
   </div>
 
@@ -2366,58 +2583,66 @@
       </div>
     </section>
   </div>
-  <div class="wechat-service" aria-live="polite">
-    <button
-      id="wechatServiceButton"
-      class="wechat-service-button"
-      type="button"
-      aria-expanded="false"
-      aria-controls="wechatServicePanel"
-    >
-      <span class="wechat-service-button-icon" aria-hidden="true">微</span>
-      <span>微信客服</span>
-    </button>
-
-    <section
-      id="wechatServicePanel"
-      class="wechat-service-panel"
-      hidden
-      aria-label="微信客服面板"
-    >
-      <div class="wechat-service-head">
-        <div class="wechat-service-title">
-          <strong>微信客服</strong>
-          <span>工作时间内优先回复</span>
+  <div class="modal-backdrop hidden" id="memberDialogBackdrop">
+    <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="memberDialogTitle">
+      <div class="task-dialog-head">
+        <div>
+          <h3 id="memberDialogTitle">新增员工</h3>
+          <p>填写后即可出现在员工看板中。</p>
         </div>
-        <button
-          id="wechatServiceCloseButton"
-          type="button"
-          class="wechat-service-close"
-          aria-label="关闭微信客服"
-        >
-          ×
-        </button>
+        <button class="dialog-close" id="closeMemberDialogButton" type="button" aria-label="关闭">×</button>
       </div>
-
-      <div class="wechat-service-body">
-        <div class="wechat-bubble is-agent">你好，欢迎咨询。</div>
-        <div class="wechat-bubble is-agent">扫码添加微信，沟通更高效。</div>
-        <div class="wechat-bubble is-agent">也可以直接复制下方微信号。</div>
-
-        <div class="wechat-qr-card">
-          <div class="wechat-qr-placeholder">微信二维码待替换</div>
+      <form id="memberDialogForm">
+        <div class="field">
+          <label for="dialogMemberName">员工姓名</label>
+          <input id="dialogMemberName" name="dialogMemberName" type="text" placeholder="例如：张三" required>
         </div>
-
-        <div class="wechat-service-meta">
-          <span>微信号</span>
-          <strong id="wechatServiceId">wechat-id-placeholder</strong>
+        <div class="field">
+          <label for="dialogMemberRole">岗位/职责</label>
+          <input id="dialogMemberRole" name="dialogMemberRole" type="text" placeholder="例如：前端开发 / 测试 / 采购">
         </div>
-
-        <button id="wechatServiceCopyButton" class="wechat-copy-button" type="button">
-          复制微信号
-        </button>
+        <div class="field">
+          <label for="dialogMemberNote">备注</label>
+          <textarea id="dialogMemberNote" name="dialogMemberNote" rows="2" placeholder="可记录当前负责方向或说明"></textarea>
+        </div>
+        <button class="primary-button" type="submit">添加员工</button>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="confirmDialogBackdrop" style="z-index:10000;">
+    <section class="task-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle" style="max-width:420px;width:92%;">
+      <div class="task-dialog-head">
+        <div>
+          <h3 id="confirmDialogTitle">请确认</h3>
+        </div>
+        <button class="dialog-close" id="confirmDialogClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <p id="confirmDialogMessage" style="margin:12px 0 0;color:#475569;line-height:1.6;font-size:14px;"></p>
+      <div class="confirm-actions">
+        <button class="ghost-button" id="confirmDialogCancel" type="button">取消</button>
+        <button class="danger-button" id="confirmDialogOk" type="button">确认</button>
       </div>
     </section>
+  </div>
+  <div class="modal-backdrop hidden" id="cloudConflictBackdrop" style="z-index:10001;">
+    <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="cloudConflictTitle" style="max-width:460px;width:92%;">
+      <div class="task-dialog-head">
+        <div>
+          <h3 id="cloudConflictTitle">本机和云端数据不一致</h3>
+          <p>登录后没有自动覆盖。请选择要保留的一份。</p>
+        </div>
+      </div>
+      <div class="conflict-summary" id="cloudConflictSummary"></div>
+      <div class="button-row">
+        <button class="primary-button" id="cloudKeepLocalButton" type="button">保留本机数据，并保存到云端</button>
+        <button class="ghost-button" id="cloudKeepCloudButton" type="button">使用云端数据，替换本机</button>
+        <button class="ghost-button" id="cloudConflictCancelButton" type="button">暂不处理，先继续用本机</button>
+      </div>
+    </section>
+  </div>
+  <div class="undo-bar" id="undoBar" role="status">
+    <span id="undoBarText">已删除</span>
+    <button id="undoBarButton" type="button">撤销</button>
   </div>
 
   <script src="supabase.min.js"></script>
@@ -2472,6 +2697,8 @@
       startDateFilter: "all",
       customStartDate: "",
       customEndDate: "",
+      taskSearch: "",
+      dueFilter: "all",
       memberColumns: "3",
       selectedMemberId: null,
       selectedTaskId: null,
@@ -2512,6 +2739,8 @@
           startDateFilter: ["all", "week", "month", "custom"].includes(parsed.startDateFilter) ? parsed.startDateFilter : "all",
           customStartDate: typeof parsed.customStartDate === "string" ? parsed.customStartDate : "",
           customEndDate: typeof parsed.customEndDate === "string" ? parsed.customEndDate : "",
+          taskSearch: typeof parsed.taskSearch === "string" ? parsed.taskSearch : "",
+          dueFilter: ["all", "today", "overdue"].includes(parsed.dueFilter) ? parsed.dueFilter : "all",
           reportTitle: typeof parsed.reportTitle === "string" ? parsed.reportTitle : "",
           reportText: typeof parsed.reportText === "string" ? parsed.reportText : "",
           managerTab: ["overview", "statistics"].includes(parsed.managerTab) ? parsed.managerTab : "overview",
@@ -2550,6 +2779,10 @@
     const startFilterWrap = document.getElementById("startFilterWrap");
     const customStartDate = document.getElementById("customStartDate");
     const customEndDate = document.getElementById("customEndDate");
+    const taskSearchInput = document.getElementById("taskSearchInput");
+    const quickFilterRow = document.getElementById("quickFilterRow");
+    const boardAddMemberButton = document.getElementById("boardAddMemberButton");
+    const boardAddTaskButton = document.getElementById("boardAddTaskButton");
     const taskTableWrap = document.getElementById("taskTableWrap");
     const profileCard = document.getElementById("profileCard");
     const tableCaption = document.getElementById("tableCaption");
@@ -2603,11 +2836,26 @@
     const reportTitle = document.getElementById("reportTitle");
     const reportPreview = document.getElementById("reportPreview");
     const toast = document.getElementById("toast");
-    const wechatServiceButton = document.getElementById("wechatServiceButton");
-    const wechatServicePanel = document.getElementById("wechatServicePanel");
-    const wechatServiceCloseButton = document.getElementById("wechatServiceCloseButton");
-    const wechatServiceCopyButton = document.getElementById("wechatServiceCopyButton");
-    const wechatServiceId = document.getElementById("wechatServiceId");
+    const undoBar = document.getElementById("undoBar");
+    const undoBarText = document.getElementById("undoBarText");
+    const undoBarButton = document.getElementById("undoBarButton");
+    const memberDialogBackdrop = document.getElementById("memberDialogBackdrop");
+    const memberDialogForm = document.getElementById("memberDialogForm");
+    const closeMemberDialogButton = document.getElementById("closeMemberDialogButton");
+    const confirmDialogBackdrop = document.getElementById("confirmDialogBackdrop");
+    const confirmDialogTitle = document.getElementById("confirmDialogTitle");
+    const confirmDialogMessage = document.getElementById("confirmDialogMessage");
+    const confirmDialogOk = document.getElementById("confirmDialogOk");
+    const confirmDialogCancel = document.getElementById("confirmDialogCancel");
+    const confirmDialogClose = document.getElementById("confirmDialogClose");
+    const cloudConflictBackdrop = document.getElementById("cloudConflictBackdrop");
+    const cloudConflictSummary = document.getElementById("cloudConflictSummary");
+    const cloudKeepLocalButton = document.getElementById("cloudKeepLocalButton");
+    const cloudKeepCloudButton = document.getElementById("cloudKeepCloudButton");
+    const cloudConflictCancelButton = document.getElementById("cloudConflictCancelButton");
+    const cloudLoginBox = document.getElementById("cloudLoginBox");
+    const cloudSessionBox = document.getElementById("cloudSessionBox");
+    const cloudAccountLabel = document.getElementById("cloudAccountLabel");
 
     inspectDate.value = TODAY;
     let dialogMemberId = null;
@@ -2618,6 +2866,12 @@
     let cloudReady = false;
     let isHydratingCloud = false;
     let cloudSaveTimer = null;
+    let cloudSyncPaused = false;
+    let pendingCloudData = null;
+    let undoSnapshot = null;
+    let undoTimer = null;
+    let confirmResolver = null;
+    let cloudConflictResolver = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -2627,6 +2881,8 @@
         startDateFilter: state.startDateFilter,
         customStartDate: state.customStartDate,
         customEndDate: state.customEndDate,
+        taskSearch: state.taskSearch,
+        dueFilter: state.dueFilter,
         memberColumns: state.memberColumns,
         selectedMemberId: state.selectedMemberId,
         selectedTaskId: state.selectedTaskId,
@@ -2655,6 +2911,8 @@
         startDateFilter: state.startDateFilter,
         customStartDate: state.customStartDate,
         customEndDate: state.customEndDate,
+        taskSearch: state.taskSearch,
+        dueFilter: state.dueFilter,
         memberColumns: state.memberColumns,
         selectedMemberId: state.selectedMemberId,
         selectedTaskId: state.selectedTaskId,
@@ -2689,6 +2947,111 @@
     document.getElementById("errorDialogBackdrop").addEventListener("click", function (e) {
       if (e.target === this) closeErrorDialog();
     });
+
+    function closeConfirmDialog(result) {
+      confirmDialogBackdrop.classList.add("hidden");
+      if (confirmResolver) {
+        const resolve = confirmResolver;
+        confirmResolver = null;
+        resolve(Boolean(result));
+      }
+    }
+
+    function showConfirmDialog(title, message, confirmText = "确认", danger = true) {
+      confirmDialogTitle.textContent = title || "请确认";
+      confirmDialogMessage.textContent = message || "";
+      confirmDialogOk.textContent = confirmText;
+      confirmDialogOk.className = danger ? "danger-button" : "primary-button";
+      confirmDialogBackdrop.classList.remove("hidden");
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+      });
+    }
+
+    confirmDialogOk.addEventListener("click", () => closeConfirmDialog(true));
+    confirmDialogCancel.addEventListener("click", () => closeConfirmDialog(false));
+    confirmDialogClose.addEventListener("click", () => closeConfirmDialog(false));
+    confirmDialogBackdrop.addEventListener("click", (event) => {
+      if (event.target === confirmDialogBackdrop) closeConfirmDialog(false);
+    });
+
+    function snapshotWorkData() {
+      return {
+        members: JSON.parse(JSON.stringify(state.members)),
+        tasks: JSON.parse(JSON.stringify(state.tasks)),
+        events: JSON.parse(JSON.stringify(state.events)),
+        selectedMemberId: state.selectedMemberId,
+        selectedTaskId: state.selectedTaskId,
+        reportTitle: state.reportTitle,
+        reportText: state.reportText
+      };
+    }
+
+    function hideUndoBar() {
+      undoBar.classList.remove("show");
+      clearTimeout(undoTimer);
+    }
+
+    function offerUndo(message) {
+      undoSnapshot = snapshotWorkData();
+      undoBarText.textContent = message;
+      undoBar.classList.add("show");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        hideUndoBar();
+        undoSnapshot = null;
+      }, 10000);
+    }
+
+    function restoreUndo() {
+      if (!undoSnapshot) {
+        showToast("没有可撤销的操作");
+        return;
+      }
+      state.members = undoSnapshot.members;
+      state.tasks = undoSnapshot.tasks;
+      state.events = undoSnapshot.events;
+      state.selectedMemberId = undoSnapshot.selectedMemberId;
+      state.selectedTaskId = undoSnapshot.selectedTaskId;
+      state.reportTitle = undoSnapshot.reportTitle;
+      state.reportText = undoSnapshot.reportText;
+      undoSnapshot = null;
+      hideUndoBar();
+      ensureSelection();
+      saveState();
+      render();
+      if (state.currentView === "events") renderEventsView();
+      showToast("已撤销刚才的操作");
+    }
+
+    function workPayload(data) {
+      const source = data && typeof data === "object" ? data : state;
+      return {
+        members: Array.isArray(source.members) ? source.members : [],
+        tasks: Array.isArray(source.tasks) ? source.tasks : [],
+        events: Array.isArray(source.events) ? source.events : []
+      };
+    }
+
+    function hasWorkData(data) {
+      const payload = workPayload(data);
+      return Boolean(payload.members.length || payload.tasks.length || payload.events.length);
+    }
+
+    function workSignature(data) {
+      const payload = workPayload(data);
+      const sortById = (list) => [...list].sort((a, b) => String(a && a.id || "").localeCompare(String(b && b.id || "")));
+      return JSON.stringify({
+        members: sortById(payload.members),
+        tasks: sortById(payload.tasks),
+        events: sortById(payload.events)
+      });
+    }
+
+    function describeWorkData(data) {
+      const payload = workPayload(data);
+      return payload.members.length + " 名员工，" + payload.tasks.length + " 项任务，" + payload.events.length + " 条事件";
+    }
 
     function isCloudConfigured() {
       return Boolean(
@@ -2754,6 +3117,11 @@
       cloudLoadButton.disabled = !online;
       cloudPasswordButton.disabled = !online;
       cloudLogoutButton.disabled = !online;
+      if (cloudLoginBox) cloudLoginBox.classList.toggle("is-hidden", Boolean(online));
+      if (cloudSessionBox) cloudSessionBox.classList.toggle("is-visible", Boolean(online));
+      if (cloudAccountLabel) {
+        cloudAccountLabel.textContent = online ? ("已登录：" + (cloudUser.email || "云端账号") + "。改动会自动保存。") : "已登录";
+      }
     }
 
     function applyPersistedState(data) {
@@ -2773,6 +3141,8 @@
       state.startDateFilter = ["all", "week", "month", "custom"].includes(data.startDateFilter) ? data.startDateFilter : "all";
       state.customStartDate = typeof data.customStartDate === "string" ? data.customStartDate : "";
       state.customEndDate = typeof data.customEndDate === "string" ? data.customEndDate : "";
+      state.taskSearch = typeof data.taskSearch === "string" ? data.taskSearch : "";
+      state.dueFilter = ["all", "today", "overdue"].includes(data.dueFilter) ? data.dueFilter : "all";
       state.memberColumns = ["1", "2", "3", "4"].includes(String(data.memberColumns)) ? String(data.memberColumns) : "3";
       state.selectedMemberId = data.selectedMemberId || (Array.isArray(data.members) && data.members[0] && data.members[0].id) || null;
       state.selectedTaskId = data.selectedTaskId || null;
@@ -2799,8 +3169,8 @@
         cloudReady = true;
         if (cloudUser) {
           cloudEmail.value = cloudUser.email || "";
-          setCloudStatus("已登录云端账号，正在同步数据。", "online");
-          await loadCloudState();
+          setCloudStatus("已登录云端账号，正在核对数据。", "online");
+          await reconcileCloudAfterAuth();
         } else {
           setCloudStatus("云端已配置，请登录后同步。", "warning");
         }
@@ -2886,10 +3256,9 @@
         updateCloudButtons();
         return;
       }
-      setCloudStatus("已登录云端账号，正在同步数据。", "online");
+      setCloudStatus("已登录云端账号，正在核对数据。", "online");
       updateCloudButtons();
-      await loadCloudState();
-      await saveCloudState(true);
+      await reconcileCloudAfterAuth();
     }
 
     async function logoutCloudAccount() {
@@ -2898,25 +3267,27 @@
       }
       cloudUser = null;
       cloudPassword.value = "";
+      cloudSyncPaused = false;
+      pendingCloudData = null;
       setCloudStatus(isCloudConfigured() ? "已退出云端账号，当前仅本机保存。" : "云端未配置，当前仅本机保存。", "warning");
       updateCloudButtons();
       showToast("已退出云端账号");
     }
 
-    async function loadCloudState() {
+    async function fetchCloudPayload() {
       if (!cloudClient || !cloudUser) {
-        return;
+        return { ok: false, data: null };
       }
       try {
         const session = await refreshCloudSession();
         if (!session) {
           setCloudStatus("请先登录云端账号后再同步。", "warning");
           updateCloudButtons();
-          return;
+          return { ok: false, data: null };
         }
       } catch (error) {
         setCloudStatus("云端登录状态检查失败：" + error.message, "error");
-        return;
+        return { ok: false, data: null };
       }
       const { data, error } = await withRetry(() => cloudClient
         .from(CLOUD_TABLE)
@@ -2925,24 +3296,132 @@
         .maybeSingle());
       if (error) {
         setCloudStatus("云端读取失败：" + error.message, "error");
-        return;
+        return { ok: false, data: null };
       }
-      if (data && data.data && applyPersistedState(data.data)) {
-        isHydratingCloud = true;
-        ensureSelection();
-        render();
-        if (state.currentView === "events") renderEventsView();
-        isHydratingCloud = false;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistedState()));
-        setCloudStatus("云端数据已同步到当前页面。", "online");
-        showToast("云端数据已同步");
-      } else {
-        setCloudStatus("云端暂无数据，已准备保存当前页面内容。", "online");
+      return { ok: true, data: data && data.data ? data.data : null };
+    }
+
+    function applyCloudDataToPage(cloudData) {
+      if (!cloudData || !applyPersistedState(cloudData)) {
+        return false;
+      }
+      isHydratingCloud = true;
+      ensureSelection();
+      render();
+      if (state.currentView === "events") renderEventsView();
+      isHydratingCloud = false;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistedState()));
+      return true;
+    }
+
+    function closeCloudConflictDialog(choice) {
+      cloudConflictBackdrop.classList.add("hidden");
+      if (cloudConflictResolver) {
+        const resolve = cloudConflictResolver;
+        cloudConflictResolver = null;
+        resolve(choice);
       }
     }
 
+    function showCloudConflictDialog(localData, cloudData) {
+      cloudConflictSummary.innerHTML =
+        "<div>本机：" + describeWorkData(localData) + "</div>" +
+        "<div>云端：" + describeWorkData(cloudData) + "</div>";
+      cloudConflictBackdrop.classList.remove("hidden");
+      return new Promise((resolve) => {
+        cloudConflictResolver = resolve;
+      });
+    }
+
+    async function reconcileCloudAfterAuth() {
+      const result = await fetchCloudPayload();
+      if (!result.ok) {
+        return;
+      }
+      const cloudData = result.data;
+      const localHas = hasWorkData(state);
+      const cloudHas = hasWorkData(cloudData);
+
+      if (!cloudHas && !localHas) {
+        cloudSyncPaused = false;
+        setCloudStatus("已登录。当前还没有员工和任务，改动会自动保存。", "online");
+        return;
+      }
+      if (!cloudHas && localHas) {
+        cloudSyncPaused = false;
+        await saveCloudState(false);
+        setCloudStatus("已登录。云端还没有数据，已保存当前本机内容。", "online");
+        showToast("已登录，本机数据已保存到云端");
+        return;
+      }
+      if (cloudHas && !localHas) {
+        applyCloudDataToPage(cloudData);
+        cloudSyncPaused = false;
+        setCloudStatus("已登录。本机为空，已载入云端数据。", "online");
+        showToast("已载入云端数据");
+        return;
+      }
+      if (workSignature(state) === workSignature(cloudData)) {
+        cloudSyncPaused = false;
+        setCloudStatus("已登录。本机与云端数据一致，改动会自动保存。", "online");
+        return;
+      }
+
+      pendingCloudData = cloudData;
+      cloudSyncPaused = true;
+      setCloudStatus("本机和云端数据不一致，请选择保留哪一份。", "warning");
+      const choice = await showCloudConflictDialog(state, cloudData);
+      if (choice === "local") {
+        pendingCloudData = null;
+        cloudSyncPaused = false;
+        await saveCloudState(true);
+        setCloudStatus("已保留本机数据，并保存到云端。", "online");
+        return;
+      }
+      if (choice === "cloud") {
+        offerUndo("已改用云端数据，可撤销");
+        applyCloudDataToPage(cloudData);
+        pendingCloudData = null;
+        cloudSyncPaused = false;
+        setCloudStatus("已改用云端数据。", "online");
+        showToast("已使用云端数据");
+        return;
+      }
+      setCloudStatus("已登录，但尚未选择保留哪一份。自动保存已暂停，避免覆盖云端。", "warning");
+      showToast("已暂停自动保存，请选择保留本机或云端数据");
+    }
+
+    async function loadCloudState() {
+      const result = await fetchCloudPayload();
+      if (!result.ok) {
+        return;
+      }
+      if (!result.data || !hasWorkData(result.data)) {
+        setCloudStatus("云端暂无数据，当前仍使用本机内容。", "online");
+        showToast("云端暂无数据");
+        return;
+      }
+      if (hasWorkData(state) && workSignature(state) !== workSignature(result.data)) {
+        const confirmed = await showConfirmDialog(
+          "用云端数据替换本机？",
+          "当前本机有 " + describeWorkData(state) + "。替换后可用撤销恢复。",
+          "替换本机数据",
+          true
+        );
+        if (!confirmed) {
+          return;
+        }
+        offerUndo("已用云端数据替换本机，可撤销");
+      }
+      applyCloudDataToPage(result.data);
+      pendingCloudData = null;
+      cloudSyncPaused = false;
+      setCloudStatus("已用云端数据替换本机。", "online");
+      showToast("已载入云端数据");
+    }
+
     function scheduleCloudSave() {
-      if (isHydratingCloud || !cloudClient || !cloudUser) {
+      if (isHydratingCloud || cloudSyncPaused || !cloudClient || !cloudUser) {
         return;
       }
       clearTimeout(cloudSaveTimer);
@@ -2953,6 +3432,22 @@
       if (!cloudClient || !cloudUser) {
         if (showMessage) showToast("请先登录云端账号");
         return;
+      }
+      if (cloudSyncPaused && !showMessage) {
+        return;
+      }
+      if (cloudSyncPaused && showMessage) {
+        const confirmed = await showConfirmDialog(
+          "用本机数据覆盖云端？",
+          "当前尚未选择保留哪一份。继续保存会用本机数据覆盖云端。",
+          "保存本机数据",
+          true
+        );
+        if (!confirmed) {
+          return;
+        }
+        cloudSyncPaused = false;
+        pendingCloudData = null;
       }
       try {
         const session = await refreshCloudSession();
@@ -2978,15 +3473,10 @@
         setCloudStatus("云端保存失败：" + error.message, "error");
         return;
       }
-      setCloudStatus("云端已保存：" + new Date().toLocaleTimeString("zh-CN", { hour12: false }), "online");
+      setCloudStatus("已自动保存到云端：" + new Date().toLocaleTimeString("zh-CN", { hour12: false }), "online");
       if (showMessage) {
-        showToast("数据已同步到云端");
+        showToast("本机数据已保存到云端");
       }
-    }
-
-    async function syncCloudBothWays() {
-      await loadCloudState();
-      await saveCloudState(true);
     }
 
     async function changeCloudPassword() {
@@ -3278,12 +3768,20 @@
       const selectedStatuses = Array.isArray(state.activeStatusFilters) && state.activeStatusFilters.length
         ? state.activeStatusFilters
         : defaultState.activeStatusFilters;
+      const keyword = String(state.taskSearch || "").trim().toLowerCase();
       return sortTasks(state.tasks).filter((task) => {
-        const statusMatched = selectedStatuses.includes(getEffectiveTaskStatus(task));
+        const effectiveStatus = getEffectiveTaskStatus(task);
+        const statusMatched = state.dueFilter === "overdue"
+          ? effectiveStatus === "delayed"
+          : selectedStatuses.includes(effectiveStatus);
         const memberMatched = state.activeMemberFilter === "all" || task.memberId === state.activeMemberFilter;
         const taskStart = normalizeTaskDates(task).start || task.due || TODAY;
         const startMatched = !startRange || (taskStart >= startRange[0] && taskStart <= startRange[1]);
-        return statusMatched && memberMatched && startMatched;
+        const searchMatched = !keyword || String(task.title || "").toLowerCase().includes(keyword);
+        const dueMatched = state.dueFilter === "today"
+          ? (normalizeTaskDates(task).due === TODAY && task.status !== "done")
+          : true;
+        return statusMatched && memberMatched && startMatched && searchMatched && dueMatched;
       });
     }
 
@@ -3590,9 +4088,35 @@
         memberSection.innerHTML = `
           <div class="empty-card">
             <strong>还没有员工信息</strong>
-            <p>请先在右侧“新增员工”中录入成员，之后再为成员分配任务。</p>
+            <p>在这里直接添加第一位员工，之后就可以分配任务。</p>
+            <form class="empty-form" id="emptyMemberForm">
+              <div class="field">
+                <label for="emptyMemberName">员工姓名</label>
+                <input id="emptyMemberName" name="emptyMemberName" type="text" placeholder="例如：张三" required>
+              </div>
+              <div class="split-actions">
+                <div class="field">
+                  <label for="emptyMemberRole">岗位/职责</label>
+                  <input id="emptyMemberRole" name="emptyMemberRole" type="text" placeholder="例如：测试">
+                </div>
+                <div class="field">
+                  <label for="emptyMemberNote">备注</label>
+                  <input id="emptyMemberNote" name="emptyMemberNote" type="text" placeholder="可选">
+                </div>
+              </div>
+              <button class="primary-button" type="submit">添加员工</button>
+            </form>
           </div>
         `;
+        const emptyForm = document.getElementById("emptyMemberForm");
+        emptyForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          addMemberFromValues({
+            name: document.getElementById("emptyMemberName").value,
+            role: document.getElementById("emptyMemberRole").value,
+            note: document.getElementById("emptyMemberNote").value
+          });
+        });
         return;
       }
 
@@ -3604,7 +4128,7 @@
             const taskMarkup = [
               `<button class="member-task-add" type="button" data-add-task-member="${member.id}">
                 <span class="task-plus">+</span>
-                <span>例如：周三安排候选人面试</span>
+                <span>新增任务</span>
               </button>`,
               tasks.length
                 ? tasks.map((task) => {
@@ -3612,8 +4136,9 @@
                     return `
                     <div class="member-task-row ${selectedTask}" role="button" tabindex="0" data-task-id="${task.id}" data-member-id="${member.id}">
                       <span class="task-circle"></span>
-                      <span class="member-task-title">${task.title}</span>
+                      <span class="member-task-title">${escapeHtml(task.title)}</span>
                       <span class="member-task-controls">
+                        <button class="row-action" type="button" data-edit-task="${task.id}">编辑</button>
                         <select class="mini-task-select ${getPrioritySelectClass(task.priority)}" data-task-select="priority" data-task-id="${task.id}" aria-label="修改优先级">
                           ${renderSelectOptions(priorityMeta, task.priority)}
                         </select>
@@ -3629,8 +4154,11 @@
                   <div class="member-info">
                     <div class="avatar">${member.name.slice(0, 1)}</div>
                     <div>
-                      <div class="member-name" data-edit-role="${member.id}">${member.name}</div>
-                      <div class="member-role">${member.role || "未填写岗位"}</div>
+                      <div class="member-name">${escapeHtml(member.name)}</div>
+                      <div class="member-role-row">
+                        <div class="member-role">${escapeHtml(member.role || "未填写岗位")}</div>
+                        <button class="text-action" type="button" data-edit-role="${member.id}">改岗位</button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -3647,9 +4175,15 @@
         });
       });
       memberSection.querySelectorAll("[data-edit-role]").forEach((roleNode) => {
-        roleNode.addEventListener("dblclick", (event) => {
+        roleNode.addEventListener("click", (event) => {
           event.stopPropagation();
           editMemberRole(roleNode.dataset.editRole);
+        });
+      });
+      memberSection.querySelectorAll("[data-edit-task]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openEditTaskDialog(button.dataset.editTask);
         });
       });
       memberSection.querySelectorAll("[data-add-task-member]").forEach((button) => {
@@ -3707,6 +4241,14 @@
       customStartDate.value = state.customStartDate || "";
       customEndDate.value = state.customEndDate || "";
       startFilterWrap.classList.toggle("is-custom", startDateFilter.value === "custom");
+      if (taskSearchInput && taskSearchInput.value !== (state.taskSearch || "")) {
+        taskSearchInput.value = state.taskSearch || "";
+      }
+      if (quickFilterRow) {
+        quickFilterRow.querySelectorAll("[data-due-filter]").forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.dueFilter === state.dueFilter);
+        });
+      }
 
       employeeFilter.innerHTML = `
         <option value="all">全部员工</option>
@@ -3793,9 +4335,14 @@
         taskTableWrap.innerHTML = `
           <div class="empty-card">
             <strong>当前没有匹配的任务</strong>
-            <p>可以切换筛选条件，或者新增员工和任务。</p>
+            <p>可以改搜索或筛选条件，也可以直接新增任务。</p>
+            <button class="primary-button compact-button" id="emptyAddTaskButton" type="button" style="margin-top:12px;">新增任务</button>
           </div>
         `;
+        const emptyAddTaskButton = document.getElementById("emptyAddTaskButton");
+        if (emptyAddTaskButton) {
+          emptyAddTaskButton.addEventListener("click", openBoardTaskDialog);
+        }
         return;
       }
 
@@ -3825,15 +4372,15 @@
                       ${state.members.map((m) => `<option value="${m.id}" ${m.id === task.memberId ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}
                     </select>
                   </td>
-                  <td>${task.title}</td>
+                  <td>${escapeHtml(task.title)}</td>
                   <td>
                     <select class="table-task-select ${getPrioritySelectClass(task.priority)}" data-task-select="priority" data-task-id="${task.id}" aria-label="修改优先级">
                       ${renderSelectOptions(priorityMeta, task.priority)}
                     </select>
                   </td>
-                  <td class="editable-date" data-date-field="start" data-task-id="${task.id}" title="双击后选择开始时间">${task.start || task.due || TODAY}</td>
-                  <td class="editable-date" data-date-field="due" data-task-id="${task.id}" title="双击后选择预计完成时间">${task.due}</td>
-                  <td class="${task.status === "done" ? "editable-date" : ""}" data-date-field="completedAt" data-task-id="${task.id}" title="${task.status === "done" ? "双击录入实际完成时间" : "任务完成后方可录入实际完成时间"}">${task.status === "done" ? (task.completedAt || "双击录入") : statusMeta[task.status].label}</td>
+                  <td class="editable-date" data-date-field="start" data-task-id="${task.id}" title="点击选择开始时间"><button class="date-edit-button" type="button">${task.start || task.due || TODAY}</button></td>
+                  <td class="editable-date" data-date-field="due" data-task-id="${task.id}" title="点击选择预计完成时间"><button class="date-edit-button" type="button">${task.due}</button></td>
+                  <td class="${task.status === "done" ? "editable-date" : ""}" data-date-field="completedAt" data-task-id="${task.id}" title="${task.status === "done" ? "点击录入实际完成时间" : "任务完成后方可录入实际完成时间"}">${task.status === "done" ? `<button class="date-edit-button" type="button">${task.completedAt || "填写完成时间"}</button>` : statusMeta[task.status].label}</td>
                   <td>
                     <div class="table-progress">
                       <input class="table-progress-range" type="range" min="0" max="100" step="5" value="${task.progress}" data-progress-task="${task.id}" style="--progress-value:${task.progress}%; --progress-color:${effectiveStatus === "delayed" ? "#ef5b5b" : effectiveStatus === "done" ? "#1fa97c" : "#4567f7"};" aria-label="拖拽修改任务进度">
@@ -3845,7 +4392,10 @@
                       ${renderSelectOptions(statusMeta, effectiveStatus)}
                     </select>
                   </td>
-                  <td><button class="check-task-button" type="button" data-check-task="${task.id}">检查</button></td>
+                  <td>
+                    <button class="row-action" type="button" data-edit-task="${task.id}">编辑</button>
+                    <button class="check-task-button" type="button" data-check-task="${task.id}">检查</button>
+                  </td>
                 </tr>
               `;
             }).join("")}
@@ -3887,11 +4437,21 @@
         });
       });
       taskTableWrap.querySelectorAll("[data-date-field]").forEach((cell) => {
-        cell.addEventListener("click", (event) => event.stopPropagation());
+        cell.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openDateEditor(cell);
+        });
         cell.addEventListener("dblclick", (event) => {
           event.stopPropagation();
           openDateEditor(cell);
         });
+      });
+      taskTableWrap.querySelectorAll("[data-edit-task]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openEditTaskDialog(button.dataset.editTask);
+        });
+        button.addEventListener("dblclick", (event) => event.stopPropagation());
       });
       taskTableWrap.querySelectorAll("[data-check-task]").forEach((button) => {
         button.addEventListener("click", (event) => {
@@ -4055,23 +4615,21 @@
       render();
     }
 
-    function addMember(event) {
-      event.preventDefault();
-      const formData = new FormData(memberForm);
-      const name = String(formData.get("memberName") || "").trim();
-      const role = String(formData.get("memberRole") || "").trim();
-      const note = String(formData.get("memberNote") || "").trim();
+    function addMemberFromValues({ name, role, note }) {
+      const nextName = String(name || "").trim();
+      const nextRole = String(role || "").trim();
+      const nextNote = String(note || "").trim();
 
-      if (!name) {
+      if (!nextName) {
         showToast("请先填写员工姓名");
-        return;
+        return false;
       }
 
       const newMember = {
         id: "m" + Date.now(),
-        name,
-        role,
-        note: note || "已建立成员信息，等待分配任务。",
+        name: nextName,
+        role: nextRole,
+        note: nextNote || "已建立成员信息，等待分配任务。",
         progress: 0,
         status: "todo",
         focus: "暂无任务",
@@ -4081,10 +4639,52 @@
       state.members.push(newMember);
       state.selectedMemberId = newMember.id;
       state.selectedTaskId = null;
-      memberForm.reset();
+      if (memberForm) memberForm.reset();
       saveState();
       render();
-      showToast("已新增员工：" + name);
+      showToast("已新增员工：" + nextName);
+      return true;
+    }
+
+    function addMember(event) {
+      event.preventDefault();
+      const formData = new FormData(memberForm);
+      addMemberFromValues({
+        name: formData.get("memberName"),
+        role: formData.get("memberRole"),
+        note: formData.get("memberNote")
+      });
+    }
+
+    function openMemberDialog() {
+      memberDialogForm.reset();
+      memberDialogBackdrop.classList.remove("hidden");
+      setTimeout(() => document.getElementById("dialogMemberName").focus(), 0);
+    }
+
+    function closeMemberDialog() {
+      memberDialogBackdrop.classList.add("hidden");
+    }
+
+    function submitMemberDialog(event) {
+      event.preventDefault();
+      const added = addMemberFromValues({
+        name: document.getElementById("dialogMemberName").value,
+        role: document.getElementById("dialogMemberRole").value,
+        note: document.getElementById("dialogMemberNote").value
+      });
+      if (added) {
+        closeMemberDialog();
+      }
+    }
+
+    function openBoardTaskDialog() {
+      if (!state.members.length) {
+        showToast("请先添加员工，再新增任务");
+        openMemberDialog();
+        return;
+      }
+      openTaskDialog(state.selectedMemberId || state.members[0].id);
     }
 
     function createTask({ memberId, title, start, due, priority = "medium", status = "todo" }) {
@@ -4335,12 +4935,22 @@
       showToast("任务已标记为完成");
     }
 
-    function deleteCurrentTask() {
+    async function deleteCurrentTask() {
       const task = getSelectedTask();
       if (!task) {
         showToast("当前没有可删除的任务");
         return;
       }
+      const confirmed = await showConfirmDialog(
+        "删除这项任务？",
+        "将删除任务“" + task.title + "”。删除后可以撤销。",
+        "删除任务",
+        true
+      );
+      if (!confirmed) {
+        return;
+      }
+      offerUndo("任务已删除，可撤销");
       const memberId = task.memberId;
       state.tasks = state.tasks.filter((item) => item.id !== task.id);
       updateMemberSnapshot(memberId);
@@ -4351,13 +4961,24 @@
       showToast("当前任务已删除");
     }
 
-    function deleteCurrentMember() {
+    async function deleteCurrentMember() {
       const memberId = deleteMemberSelect.value || state.selectedMemberId;
       const member = getMemberById(memberId);
       if (!member) {
         showToast("请选择要删除的员工");
         return;
       }
+      const taskCount = state.tasks.filter((task) => task.memberId === member.id).length;
+      const confirmed = await showConfirmDialog(
+        "删除这位员工？",
+        "将删除员工“" + member.name + "”及其 " + taskCount + " 项任务。删除后可以撤销。",
+        "删除员工",
+        true
+      );
+      if (!confirmed) {
+        return;
+      }
+      offerUndo("员工及其任务已删除，可撤销");
       state.members = state.members.filter((item) => item.id !== member.id);
       state.tasks = state.tasks.filter((task) => task.memberId !== member.id);
       ensureSelection();
@@ -4540,7 +5161,7 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (!Array.isArray(parsed.members) || !Array.isArray(parsed.tasks)) {
@@ -4548,6 +5169,17 @@
             return;
           }
 
+          const confirmed = await showConfirmDialog(
+            "导入备份并覆盖当前数据？",
+            "当前本机有 " + describeWorkData(state) + "。导入后会换成备份中的 " + describeWorkData(parsed) + "。覆盖后可以撤销。",
+            "覆盖当前数据",
+            true
+          );
+          if (!confirmed) {
+            return;
+          }
+
+          offerUndo("已导入备份，可撤销");
           applyPersistedState(parsed);
           ensureSelection();
           saveState();
@@ -5701,6 +6333,30 @@
     }
     function bindEvents() {
       memberForm.addEventListener("submit", addMember);
+      memberDialogForm.addEventListener("submit", submitMemberDialog);
+      closeMemberDialogButton.addEventListener("click", closeMemberDialog);
+      memberDialogBackdrop.addEventListener("click", (event) => {
+        if (event.target === memberDialogBackdrop) closeMemberDialog();
+      });
+      boardAddMemberButton.addEventListener("click", openMemberDialog);
+      boardAddTaskButton.addEventListener("click", openBoardTaskDialog);
+      undoBarButton.addEventListener("click", restoreUndo);
+      cloudKeepLocalButton.addEventListener("click", () => closeCloudConflictDialog("local"));
+      cloudKeepCloudButton.addEventListener("click", () => closeCloudConflictDialog("cloud"));
+      cloudConflictCancelButton.addEventListener("click", () => closeCloudConflictDialog("cancel"));
+      taskSearchInput.addEventListener("input", () => {
+        state.taskSearch = taskSearchInput.value;
+        saveState();
+        renderTaskTable();
+      });
+      quickFilterRow.querySelectorAll("[data-due-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.dueFilter = state.dueFilter === chip.dataset.dueFilter ? "all" : chip.dataset.dueFilter;
+          saveState();
+          renderFilters();
+          renderTaskTable();
+        });
+      });
       memberColumnSelect.addEventListener("change", () => {
         state.memberColumns = memberColumnSelect.value;
         saveState();
