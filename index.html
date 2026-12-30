@@ -95,7 +95,7 @@
       cursor: pointer;
     }
 
-    .shell.panel-collapsed + .open-panel-button {
+    .shell.panel-collapsed ~ .open-panel-button {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -1220,10 +1220,20 @@
       background: rgba(69, 103, 247, 0.08);
     }
 
+    #taskTableWrap {
+      overflow-x: auto;
+    }
+
     .task-table {
       width: 100%;
+      min-width: 980px;
       border-collapse: collapse;
       font-size: 14px;
+    }
+
+    .task-table .editable-date,
+    .task-table .date-edit-button {
+      white-space: nowrap;
     }
 
     .task-table th,
@@ -1692,6 +1702,8 @@
 
     .task-dialog {
       width: min(460px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow: auto;
       padding: 20px;
       border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 12px;
@@ -2050,13 +2062,12 @@
 
     .undo-bar {
       position: fixed;
-      left: 50%;
+      left: 24px;
       bottom: 24px;
       z-index: 40;
       display: none;
       align-items: center;
       gap: 12px;
-      transform: translateX(-50%);
       padding: 12px 16px;
       border-radius: 14px;
       color: #fff;
@@ -4883,7 +4894,8 @@
         return;
       }
 
-      const newTask = createTask({ memberId: dialogMemberId, title, start, due, priority, status });
+      const assignedMemberId = String(formData.get("assignMember") || dialogMemberId || "");
+      const newTask = createTask({ memberId: assignedMemberId, title, start, due, priority, status });
 
       if (newTask) {
         closeTaskDialog();
@@ -5311,6 +5323,9 @@
         ? !forceOpen
         : !shell.classList.contains("panel-collapsed");
       shell.classList.toggle("panel-collapsed", shouldCollapse);
+      if (openPanelButton) {
+        openPanelButton.style.display = shouldCollapse ? "inline-flex" : "none";
+      }
     }
 
     function reorganizeDashboard() {
@@ -5996,7 +6011,9 @@
         tabWork.classList.add("active");
         shellEl.style.display = "";
         eventsView.classList.remove("visible");
-        if (openPanelBtn) openPanelBtn.style.display = "";
+        if (openPanelBtn) {
+          openPanelBtn.style.display = shell.classList.contains("panel-collapsed") ? "inline-flex" : "none";
+        }
       }
     }
 
