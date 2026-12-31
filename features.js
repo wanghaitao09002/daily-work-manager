@@ -53,7 +53,8 @@
     drawer.id = "taskDetailDrawer";
     drawer.className = "detail-drawer";
     drawer.hidden = true;
-    document.body.appendChild(drawer);
+    const dockBody = document.getElementById("sideDockBody");
+    (dockBody || document.body).appendChild(drawer);
     return drawer;
   }
 
@@ -72,6 +73,12 @@
     detailTaskId = task.id;
     state.selectedTaskId = task.id;
     state.selectedMemberId = task.memberId;
+    document.querySelectorAll("#taskTableWrap tbody tr").forEach((row) => {
+      row.classList.toggle("selected-row", row.dataset.taskId === task.id);
+    });
+    document.querySelectorAll(".reminder-item").forEach((item) => {
+      item.classList.toggle("is-active", item.dataset.taskId === task.id);
+    });
     const drawer = ensureDetailDrawer();
     const waiting = api.isTaskWaiting(task);
     const checklist = task.checklist.map((item) => `
@@ -96,7 +103,9 @@
     }).join("") || `<p class="section-note">还没有前置任务。</p>`;
     const predecessorOptions = liveTasks().filter((item) => item.id !== task.id).map((item) => `<option value="${item.id}">${api.escapeHtml(item.title)}</option>`).join("");
     drawer.hidden = false;
+    if (window.DWMDock) window.DWMDock.open("detail");
     drawer.innerHTML = `
+      <button class="detail-back" type="button" id="backToReminders">← 返回提醒</button>
       <div class="side-top">
         <div>
           <h2>${api.escapeHtml(task.title)}</h2>
@@ -184,7 +193,12 @@
       </div>
     `;
     document.getElementById("detailRepeat").value = task.repeat || "none";
-    document.getElementById("closeTaskDetail").onclick = () => { drawer.hidden = true; };
+    const returnToReminders = () => {
+      drawer.hidden = true;
+      if (window.DWMDock) window.DWMDock.open("reminders");
+    };
+    document.getElementById("closeTaskDetail").onclick = returnToReminders;
+    document.getElementById("backToReminders").onclick = returnToReminders;
     document.getElementById("detailSaveButton").onclick = saveTaskDetail;
     document.getElementById("detailEditButton").onclick = () => api.openEditTaskDialog(task.id);
     document.getElementById("detailCopyButton").onclick = () => copyTask(task.id);
@@ -358,7 +372,10 @@
     api.saveState();
     api.render();
     if (!task.archived) openTaskDetail(task.id);
-    else document.getElementById("taskDetailDrawer").hidden = true;
+    else {
+      document.getElementById("taskDetailDrawer").hidden = true;
+      if (window.DWMDock) window.DWMDock.open("reminders");
+    }
     api.showToast(task.archived ? "任务已归档" : "任务已取消归档");
   }
 
@@ -413,11 +430,18 @@
     document.getElementById("batchDueButton").onclick = batchReschedule;
   }
 
+  let moreToolsOpen = false;
+  let columnToggleOpen = false;
+
   function renderTaskTools() {
     const tools = document.getElementById("taskTools");
     if (!tools) return;
+    const currentMore = tools.querySelector(".more-tools");
+    const currentCols = tools.querySelector(".column-toggle");
+    if (currentMore) moreToolsOpen = currentMore.open;
+    if (currentCols) columnToggleOpen = currentCols.open;
     tools.innerHTML = `
-      <details class="more-tools">
+      <details class="more-tools"${moreToolsOpen ? " open" : ""}>
         <summary>更多</summary>
         <div class="more-tools-body">
           <label>排序
@@ -438,7 +462,7 @@
           </label>
           <button class="ghost-button compact-button" type="button" id="saveFilterButton">保存当前筛选</button>
           <button class="ghost-button compact-button" type="button" id="toggleArchivedButton">${state.showArchived ? "隐藏已归档" : "显示已归档"}</button>
-          <details class="column-toggle"><summary>列显示</summary>
+          <details class="column-toggle"${columnToggleOpen ? " open" : ""}><summary>列显示</summary>
             <label><input type="checkbox" data-col="priority" ${columnVisible("priority") ? "checked" : ""}> 优先级</label>
             <label><input type="checkbox" data-col="start" ${columnVisible("start") ? "checked" : ""}> 开始</label>
             <label><input type="checkbox" data-col="completedAt" ${columnVisible("completedAt") ? "checked" : ""}> 完成日期</label>
@@ -483,22 +507,38 @@
   }
 
   function bindBatchChecks() {
-    document.querySelectorAll("#taskTableWrap tbody tr").forEach((row) => {
-      const firstCell = row.querySelector("td");
-      if (!firstCell || firstCell.querySelector(".batch-check") || !row.dataset.taskId) return;
-      const check = document.createElement("input");
-      check.className = "batch-check";
-      check.type = "checkbox";
-      check.dataset.batchId = row.dataset.taskId;
-      check.checked = selectedTaskIds.has(row.dataset.taskId);
+    const checks = Array.from(document.querySelectorAll("#taskTableWrap .batch-check"));
+    checks.forEach((check) => {
+      check.checked = selectedTaskIds.has(check.dataset.batchId);
       check.addEventListener("click", (event) => event.stopPropagation());
       check.addEventListener("change", () => {
-        if (check.checked) selectedTaskIds.add(row.dataset.taskId);
-        else selectedTaskIds.delete(row.dataset.taskId);
+        if (check.checked) selectedTaskIds.add(check.dataset.batchId);
+        else selectedTaskIds.delete(check.dataset.batchId);
+        syncSelectAllState();
         renderBatchBar();
       });
-      firstCell.insertBefore(check, firstCell.firstChild);
     });
+    const selectAll = document.getElementById("selectAllTasks");
+    if (selectAll) {
+      selectAll.addEventListener("click", (event) => event.stopPropagation());
+      selectAll.addEventListener("change", () => {
+        checks.forEach((check) => {
+          check.checked = selectAll.checked;
+          if (selectAll.checked) selectedTaskIds.add(check.dataset.batchId);
+          else selectedTaskIds.delete(check.dataset.batchId);
+        });
+        renderBatchBar();
+      });
+    }
+    syncSelectAllState();
+  }
+
+  function syncSelectAllState() {
+    const selectAll = document.getElementById("selectAllTasks");
+    const checks = Array.from(document.querySelectorAll("#taskTableWrap .batch-check"));
+    if (!selectAll) return;
+    selectAll.checked = checks.length > 0 && checks.every((check) => check.checked);
+    selectAll.indeterminate = checks.some((check) => check.checked) && !selectAll.checked;
   }
 
   function saveCurrentFilter() {
@@ -941,7 +981,7 @@
   }
 
   function applyColumnVisibility() {
-    const map = { priority: 3, start: 4, completedAt: 6, progress: 7 };
+    const map = { priority: 4, start: 5, completedAt: 7, progress: 8 };
     Object.entries(map).forEach(([name, index]) => {
       document.querySelectorAll(`#taskTableWrap th:nth-child(${index}), #taskTableWrap td:nth-child(${index})`).forEach((cell) => {
         cell.style.display = columnVisible(name) ? "" : "none";
@@ -967,7 +1007,7 @@
     tbody.innerHTML = "";
     groups.forEach((groupRows, key) => {
       const header = document.createElement("tr");
-      header.innerHTML = `<td colspan="9" style="background:#f8fafc;font-weight:700;">${api.escapeHtml(key)} · ${groupRows.length}</td>`;
+      header.innerHTML = `<td colspan="10" style="background:#f8fafc;font-weight:700;">${api.escapeHtml(key)} · ${groupRows.length}</td>`;
       tbody.appendChild(header);
       groupRows.forEach((row) => tbody.appendChild(row));
     });
@@ -1265,22 +1305,31 @@
     api.showToast("已生成团队周报，可在管理面板查看");
   }
 
+  function dockHost() {
+    return document.getElementById("sideDockBody") || document.body;
+  }
+
   function ensurePanels() {
+    const host = dockHost();
     if (!document.getElementById("globalSearchPanel")) {
       const panel = document.createElement("div");
       panel.id = "globalSearchPanel";
       panel.className = "search-panel";
       panel.hidden = true;
       panel.innerHTML = `<input id="globalSearchInput" placeholder="搜索任务、员工、项目、事件"><div id="globalSearchResults"></div>`;
-      document.body.appendChild(panel);
+      host.appendChild(panel);
       document.getElementById("globalSearchInput").addEventListener("input", renderGlobalSearch);
+    } else if (host !== document.body && document.getElementById("globalSearchPanel").parentElement !== host) {
+      host.appendChild(document.getElementById("globalSearchPanel"));
     }
     if (!document.getElementById("reminderPanel")) {
       const panel = document.createElement("div");
       panel.id = "reminderPanel";
       panel.className = "reminder-panel";
       panel.hidden = true;
-      document.body.appendChild(panel);
+      host.appendChild(panel);
+    } else if (host !== document.body && document.getElementById("reminderPanel").parentElement !== host) {
+      host.appendChild(document.getElementById("reminderPanel"));
     }
   }
 
@@ -1308,8 +1357,8 @@
     box.innerHTML = hits.slice(0, 20).map((hit) => `<button class="search-hit" type="button" data-hit-type="${hit.type}" data-hit-id="${hit.id}">${api.escapeHtml(hit.title)}</button>`).join("") || `<p class="section-note">没有匹配结果。</p>`;
     box.querySelectorAll(".search-hit").forEach((button) => {
       button.onclick = () => {
-        document.getElementById("globalSearchPanel").hidden = true;
         if (button.dataset.hitType === "task") openTaskDetail(button.dataset.hitId);
+        else document.getElementById("globalSearchPanel").hidden = true;
         if (button.dataset.hitType === "event" && window.showEventDetail) window.showEventDetail(button.dataset.hitId);
         if (button.dataset.hitType === "project") {
           state.activeProjectFilter = button.dataset.hitId;
@@ -1320,40 +1369,194 @@
     });
   }
 
-  function reminderItem(task) {
-    const flags = [];
-    if (task.blocked) flags.push("阻塞");
-    if (task.risk) flags.push("风险");
-    if (api.isTaskWaiting(task)) flags.push("等待");
-    return `<button class="reminder-item" type="button" data-task-id="${task.id}">${api.escapeHtml(task.title)} · ${task.due}${flags.length ? " · " + flags.join(" · ") : ""}</button>`;
+  let reminderFilter = "all";
+  let reminderGroupBy = "urgency";
+  const reminderCollapsed = {};
+
+  function dayDiff(fromDate, toDate) {
+    return Math.round((new Date(toDate + "T00:00:00") - new Date(fromDate + "T00:00:00")) / 86400000);
+  }
+
+  function reminderTone(task) {
+    if (api.getEffectiveTaskStatus(task) === "delayed") return "delayed";
+    if (api.normalizeTaskDates(task).due === api.TODAY && task.status !== "done") return "today";
+    if (task.blocked || task.risk) return "risk";
+    return "today";
+  }
+
+  function reminderBadges(task) {
+    const badges = [];
+    const due = api.normalizeTaskDates(task).due;
+    if (api.getEffectiveTaskStatus(task) === "delayed") {
+      badges.push(`<span class="reminder-badge is-delayed">延期 ${Math.max(1, dayDiff(due, api.TODAY))} 天</span>`);
+    } else if (due === api.TODAY && task.status !== "done") {
+      badges.push(`<span class="reminder-badge is-today">今天到期</span>`);
+    }
+    if (task.blocked) badges.push(`<span class="reminder-badge is-risk">阻塞</span>`);
+    if (task.risk) badges.push(`<span class="reminder-badge is-risk">风险</span>`);
+    if (api.isTaskWaiting(task)) badges.push(`<span class="reminder-badge is-wait">等待</span>`);
+    return badges.join("");
+  }
+
+  function reminderTaskCard(task) {
+    const due = api.normalizeTaskDates(task).due;
+    const tone = reminderTone(task);
+    return `
+      <button class="reminder-item reminder-card is-${tone}" type="button" data-task-id="${task.id}">
+        <span class="reminder-card-body">
+          <span class="reminder-card-top">
+            <strong class="reminder-card-title">${api.escapeHtml(task.title)}</strong>
+            <span class="reminder-badges">${reminderBadges(task)}</span>
+          </span>
+          <span class="reminder-card-meta">
+            <span class="reminder-owner">${api.escapeHtml(memberName(task.memberId))}</span>
+            <span class="reminder-date">${api.escapeHtml(due)}</span>
+            <span class="reminder-progress">${Number(task.progress || 0)}%</span>
+          </span>
+        </span>
+      </button>
+    `;
+  }
+
+  function reminderEventCard(ev) {
+    const owners = (ev.memberIds || []).map((id) => memberName(id)).filter(Boolean).join("、") || "未指定";
+    return `
+      <button class="reminder-item reminder-card is-event" type="button" data-event-id="${ev.id}">
+        <span class="reminder-card-body">
+          <span class="reminder-card-top">
+            <strong class="reminder-card-title">${api.escapeHtml(ev.title)}</strong>
+            <span class="reminder-badges"><span class="reminder-badge is-event">今日事件</span></span>
+          </span>
+          <span class="reminder-card-meta">
+            <span class="reminder-owner">${api.escapeHtml(owners)}</span>
+            <span class="reminder-date">${api.escapeHtml(ev.date)}${ev.startTime ? " " + api.escapeHtml(ev.startTime) : ""}</span>
+          </span>
+        </span>
+      </button>
+    `;
+  }
+
+  function reminderGroupHtml(key, title, tone, itemsHtml, count) {
+    const collapsed = Boolean(reminderCollapsed[key]);
+    return `
+      <section class="reminder-group is-${tone}${collapsed ? " is-collapsed" : ""}" data-reminder-group="${api.escapeHtml(key)}">
+        <button class="reminder-group-head" type="button" data-toggle-group="${api.escapeHtml(key)}" aria-expanded="${collapsed ? "false" : "true"}">
+          <span class="reminder-group-dot"></span>
+          <strong>${api.escapeHtml(title)}</strong>
+          <span class="reminder-count">${count}</span>
+          <span class="reminder-fold">${collapsed ? "展开" : "收起"}</span>
+        </button>
+        <div class="reminder-group-body"${collapsed ? " hidden" : ""}>${itemsHtml}</div>
+      </section>
+    `;
   }
 
   function renderReminderCenter() {
     const panel = document.getElementById("reminderPanel");
+    if (!panel) return;
     const dueToday = liveTasks().filter((task) => api.normalizeTaskDates(task).due === api.TODAY && task.status !== "done");
     const delayed = liveTasks().filter((task) => api.getEffectiveTaskStatus(task) === "delayed");
-    const blocked = liveTasks().filter((task) => task.blocked || task.risk);
+    const blocked = liveTasks().filter((task) => task.status !== "done" && (task.blocked || task.risk));
     const events = state.events.filter((ev) => ev.status === "active" && ev.date === api.TODAY);
-    const groups = new Map();
-    dueToday.concat(delayed).forEach((task) => {
-      const key = memberName(task.memberId);
-      if (!groups.has(key)) groups.set(key, []);
-      if (!groups.get(key).some((item) => item.id === task.id)) groups.get(key).push(task);
+    const taskPool = [];
+    const seen = new Set();
+    delayed.concat(dueToday, blocked).forEach((task) => {
+      if (seen.has(task.id)) return;
+      seen.add(task.id);
+      taskPool.push(task);
     });
+    const filteredTasks = taskPool.filter((task) => {
+      if (reminderFilter === "delayed") return api.getEffectiveTaskStatus(task) === "delayed";
+      if (reminderFilter === "today") return api.normalizeTaskDates(task).due === api.TODAY && task.status !== "done";
+      if (reminderFilter === "risk") return Boolean(task.blocked || task.risk);
+      if (reminderFilter === "event") return false;
+      return true;
+    });
+    const filteredEvents = reminderFilter === "all" || reminderFilter === "event" ? events : [];
+    const stats = [
+      ["delayed", "已延期", delayed.length],
+      ["today", "今天到期", dueToday.length],
+      ["risk", "阻塞风险", blocked.length],
+      ["event", "今日事件", events.length]
+    ];
+
+    let groupsHtml = "";
+    if (reminderGroupBy === "member") {
+      const groups = new Map();
+      filteredTasks.forEach((task) => {
+        const key = memberName(task.memberId);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(task);
+      });
+      groupsHtml = Array.from(groups.entries()).map(([name, tasks]) => (
+        reminderGroupHtml("member-" + name, name, "member", tasks.map(reminderTaskCard).join(""), tasks.length)
+      )).join("");
+      if (filteredEvents.length) {
+        groupsHtml += reminderGroupHtml("events", "今日事件", "event", filteredEvents.map(reminderEventCard).join(""), filteredEvents.length);
+      }
+    } else {
+      const urgency = [
+        ["delayed", "已延期", "delayed", filteredTasks.filter((task) => api.getEffectiveTaskStatus(task) === "delayed")],
+        ["today", "今天到期", "today", filteredTasks.filter((task) => api.getEffectiveTaskStatus(task) !== "delayed" && api.normalizeTaskDates(task).due === api.TODAY)],
+        ["risk", "阻塞或风险", "risk", filteredTasks.filter((task) => api.getEffectiveTaskStatus(task) !== "delayed" && api.normalizeTaskDates(task).due !== api.TODAY && (task.blocked || task.risk))]
+      ];
+      groupsHtml = urgency
+        .filter(([, , , tasks]) => tasks.length)
+        .map(([key, title, tone, tasks]) => reminderGroupHtml(key, title, tone, tasks.map(reminderTaskCard).join(""), tasks.length))
+        .join("");
+      if (filteredEvents.length) {
+        groupsHtml += reminderGroupHtml("events", "今日事件", "event", filteredEvents.map(reminderEventCard).join(""), filteredEvents.length);
+      }
+    }
+
     panel.innerHTML = `
-      <h3>提醒中心</h3>
-      <p class="section-note">今天到期 ${dueToday.length} · 已延期 ${delayed.length} · 阻塞或风险 ${blocked.length} · 今日事件 ${events.length}</p>
-      ${Array.from(groups.entries()).map(([name, tasks]) => `
-        <div class="reminder-group">
-          <strong>${api.escapeHtml(name)}</strong>
-          ${tasks.map(reminderItem).join("")}
+      <div class="reminder-head">
+        <h3>提醒中心</h3>
+        <div class="reminder-group-toggle" role="group" aria-label="提醒分组方式">
+          <button type="button" data-reminder-group-by="urgency" class="${reminderGroupBy === "urgency" ? "active" : ""}">按紧急度</button>
+          <button type="button" data-reminder-group-by="member" class="${reminderGroupBy === "member" ? "active" : ""}">按员工</button>
         </div>
-      `).join("")}
-      ${blocked.length ? `<div class="reminder-group"><strong>阻塞或风险</strong>${blocked.map(reminderItem).join("")}</div>` : ""}
-      ${events.map((ev) => `<button class="reminder-item" type="button" data-event-id="${ev.id}">事件：${api.escapeHtml(ev.title)}</button>`).join("")}
+      </div>
+      <div class="reminder-stats">
+        ${stats.map(([key, label, count]) => `
+          <button class="reminder-stat is-${key}${reminderFilter === key ? " active" : ""}" type="button" data-reminder-filter="${key}">
+            <span>${label}</span>
+            <strong>${count}</strong>
+          </button>
+        `).join("")}
+      </div>
+      ${reminderFilter !== "all" ? `<button class="reminder-clear" type="button" data-reminder-filter="all">查看全部提醒</button>` : ""}
+      <div class="reminder-groups">
+        ${groupsHtml || `<p class="section-note">当前分类下没有提醒。</p>`}
+      </div>
     `;
+    panel.querySelectorAll("[data-reminder-filter]").forEach((button) => {
+      button.onclick = () => {
+        const next = button.dataset.reminderFilter;
+        reminderFilter = reminderFilter === next ? "all" : next;
+        renderReminderCenter();
+      };
+    });
+    panel.querySelectorAll("[data-reminder-group-by]").forEach((button) => {
+      button.onclick = () => {
+        reminderGroupBy = button.dataset.reminderGroupBy;
+        renderReminderCenter();
+      };
+    });
+    panel.querySelectorAll("[data-toggle-group]").forEach((button) => {
+      button.onclick = () => {
+        const key = button.dataset.toggleGroup;
+        reminderCollapsed[key] = !reminderCollapsed[key];
+        renderReminderCenter();
+      };
+    });
     panel.querySelectorAll("[data-task-id]").forEach((button) => {
-      button.onclick = () => { panel.hidden = true; openTaskDetail(button.dataset.taskId); };
+      button.onclick = () => { openTaskDetail(button.dataset.taskId); };
+    });
+    panel.querySelectorAll("[data-event-id]").forEach((button) => {
+      button.onclick = () => {
+        if (window.showEventDetail) window.showEventDetail(button.dataset.eventId);
+      };
     });
   }
 
@@ -1375,18 +1578,18 @@
     }
     document.getElementById("globalSearchButton").addEventListener("click", () => {
       ensurePanels();
+      if (window.DWMDock) window.DWMDock.open("search");
       const panel = document.getElementById("globalSearchPanel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) {
-        document.getElementById("globalSearchInput").focus();
-        renderGlobalSearch();
-      }
+      panel.hidden = false;
+      document.getElementById("globalSearchInput").focus();
+      renderGlobalSearch();
     });
     document.getElementById("reminderCenterButton").addEventListener("click", () => {
       ensurePanels();
+      if (window.DWMDock) window.DWMDock.open("reminders");
       const panel = document.getElementById("reminderPanel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) renderReminderCenter();
+      panel.hidden = false;
+      renderReminderCenter();
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
@@ -1406,14 +1609,22 @@
     applyColumnVisibility();
     applyTaskView();
     refreshManageExtras();
-    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden) {
+    const shell = document.getElementById("shell");
+    const dockCollapsed = shell && shell.classList.contains("panel-collapsed");
+    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden && !dockCollapsed) {
       openTaskDetail(detailTaskId);
+    } else if (shell && shell.dataset.dockMode === "reminders") {
+      renderReminderCenter();
     }
   }
 
-  window.DWMFeatures = { openTaskDetail, afterRender };
+  window.DWMFeatures = { openTaskDetail, afterRender, renderReminderCenter };
   window.showEventDetail = window.showEventDetail;
   ensurePanels();
   bindChrome();
+  const shell = document.getElementById("shell");
+  if (window.DWMDock && shell && !shell.classList.contains("panel-collapsed")) {
+    window.DWMDock.setMode(shell.dataset.dockMode || "reminders");
+  }
   afterRender();
 })();
