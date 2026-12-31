@@ -16,9 +16,9 @@
 }
 
 .work-tab.active {
-  color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
 }
 
 .work-pane[hidden] {
@@ -65,9 +65,9 @@
 }
 
 .task-view-bar .filter-chip.active {
-  color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
 }
 
 .date-cn-hint {

@@ -6,28 +6,29 @@
   <title>日常作业管理</title>
   <style>
     :root {
-      --bg: #f6f7f5;
+      --bg: #f4f6f9;
       --panel: #ffffff;
-      --line: #e4e7ec;
-      --text: #1f2937;
-      --muted: #52606d;
-      --primary: #2b5b84;
-      --primary-hover: #22496b;
-      --primary-soft: #eef4f9;
-      --primary-line: #c8dbeb;
-      --success: #2f7d6b;
-      --success-soft: #edf6f3;
-      --warning: #c9732b;
-      --warning-text: #8a4b16;
-      --warning-soft: #fdf5ec;
-      --warning-line: #eed6b8;
-      --danger: #bc4749;
-      --danger-text: #9c3538;
-      --danger-soft: #fbf0f0;
-      --danger-line: #e8c4c6;
-      --risk: #8f3d3a;
-      --risk-soft: #f8f1f0;
-      --risk-line: #e4c9c6;
+      --line: rgba(15, 23, 42, 0.06);
+      --text: #1f2329;
+      --muted: #646a73;
+      --primary: #1677ff;
+      --primary-hover: #0958d9;
+      --primary-soft: #e8f3ff;
+      --primary-line: #d6e8ff;
+      --success: #00b42a;
+      --success-text: #009a29;
+      --success-soft: #e8ffea;
+      --warning: #ff7d00;
+      --warning-text: #d46b08;
+      --warning-soft: #fff7e6;
+      --warning-line: #ffe4ba;
+      --danger: #f53f3f;
+      --danger-text: #cf1322;
+      --danger-soft: #fff1f0;
+      --danger-line: #ffccc7;
+      --risk: #f77234;
+      --risk-soft: #fff3e8;
+      --risk-line: #ffd8bf;
       --shadow: 0 18px 40px rgba(31, 42, 61, 0.08);
       --radius-xl: 28px;
       --radius-lg: 22px;
@@ -99,7 +100,7 @@
       border: 0;
       border-radius: 999px;
       color: #fff;
-      background: linear-gradient(90deg, #2b5b84, #22496b);
+      background: linear-gradient(90deg, #1677ff, #0958d9);
       box-shadow: 0 16px 30px rgba(69, 103, 247, 0.26);
       cursor: pointer;
     }
@@ -593,7 +594,7 @@
       border: 0;
       border-radius: 999px;
       color: #fff;
-      background: linear-gradient(90deg, #2b5b84, #22496b);
+      background: linear-gradient(90deg, #1677ff, #0958d9);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -831,7 +832,7 @@
     .metric-cell strong {
       display: block;
       margin: 4px 0 8px;
-      color: #2b5b84;
+      color: #1677ff;
       font-size: 12px;
       line-height: 1;
       font-weight: 800;
@@ -859,7 +860,7 @@
     }
 
     .workload-gauge {
-      --gauge-color: #2b5b84;
+      --gauge-color: #1677ff;
       position: relative;
       width: 122px;
       height: 122px;
@@ -970,7 +971,7 @@
       width: 26px;
       min-height: 4px;
       border-radius: 8px 8px 0 0;
-      background: #2b5b84;
+      background: #1677ff;
     }
 
     .axis-value-label {
@@ -1077,7 +1078,7 @@
 
     .trend-polyline {
       fill: none;
-      stroke: #2b5b84;
+      stroke: #1677ff;
       stroke-width: 3;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -1085,7 +1086,7 @@
 
     .trend-point {
       fill: #fff;
-      stroke: #2b5b84;
+      stroke: #1677ff;
       stroke-width: 3;
     }
 
@@ -1102,22 +1103,22 @@
     }
 
     .priority-select-urgent {
-      color: #bc4749;
+      color: #f53f3f;
       background: rgba(239, 91, 91, 0.1);
     }
 
     .priority-select-high {
-      color: #8a4b16;
+      color: #d46b08;
       background: rgba(255, 157, 47, 0.14);
     }
 
     .priority-select-medium {
-      color: #2b5b84;
+      color: #1677ff;
       background: rgba(69, 103, 247, 0.08);
     }
 
     .priority-select-low {
-      color: #2f7d6b;
+      color: #00b42a;
       background: rgba(31, 169, 124, 0.1);
     }
 
@@ -1318,7 +1319,7 @@
       flex: 1;
       height: 10px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--progress-color, #2b5b84) var(--progress-value, 0%), rgba(148, 163, 184, 0.18) 0);
+      background: linear-gradient(90deg, var(--progress-color, #1677ff) var(--progress-value, 0%), rgba(148, 163, 184, 0.18) 0);
       outline: none;
       appearance: none;
       cursor: pointer;
@@ -1330,7 +1331,7 @@
       height: 16px;
       border: 3px solid #fff;
       border-radius: 50%;
-      background: var(--progress-color, #2b5b84);
+      background: var(--progress-color, #1677ff);
       box-shadow: 0 2px 8px rgba(31, 42, 61, 0.2);
     }
 
@@ -1339,7 +1340,7 @@
       height: 12px;
       border: 3px solid #fff;
       border-radius: 50%;
-      background: var(--progress-color, #2b5b84);
+      background: var(--progress-color, #1677ff);
       box-shadow: 0 2px 8px rgba(31, 42, 61, 0.2);
     }
 
@@ -1486,7 +1487,7 @@
 
     .primary-button {
       color: #fff;
-      background: linear-gradient(90deg, #2b5b84, #22496b);
+      background: linear-gradient(90deg, #1677ff, #0958d9);
       box-shadow: 0 14px 28px rgba(69, 103, 247, 0.24);
     }
 
@@ -1904,7 +1905,7 @@
     .event-type-option { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 12px; cursor: pointer; color: var(--muted); transition: all 0.15s ease; }
     .event-type-option.selected { color: #fff; border-color: transparent; }
 
-    .reminder-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); padding: 14px 24px; border-radius: 14px; background: linear-gradient(90deg, #2b5b84, #22496b); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(69,103,247,0.35); z-index: 9999; opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; max-width: 420px; text-align: center; }
+    .reminder-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); padding: 14px 24px; border-radius: 14px; background: linear-gradient(90deg, #1677ff, #0958d9); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(69,103,247,0.35); z-index: 9999; opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; max-width: 420px; text-align: center; }
     .reminder-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     @media (max-width: 900px) {
@@ -2123,29 +2124,30 @@
 
     /* ===== 整体界面优化 ===== */
     :root {
-      --bg: #f6f7f5;
+      --bg: #f4f6f9;
       --panel: #ffffff;
-      --line: #e4e7ec;
-      --text: #1f2937;
-      --muted: #52606d;
-      --primary: #2b5b84;
-      --primary-hover: #22496b;
-      --primary-soft: #eef4f9;
-      --primary-line: #c8dbeb;
-      --success: #2f7d6b;
-      --success-soft: #edf6f3;
-      --warning: #c9732b;
-      --warning-text: #8a4b16;
-      --warning-soft: #fdf5ec;
-      --warning-line: #eed6b8;
-      --danger: #bc4749;
-      --danger-text: #9c3538;
-      --danger-soft: #fbf0f0;
-      --danger-line: #e8c4c6;
-      --risk: #8f3d3a;
-      --risk-soft: #f8f1f0;
-      --risk-line: #e4c9c6;
-      --shadow: 0 8px 24px rgba(27, 36, 51, 0.06);
+      --line: rgba(15, 23, 42, 0.06);
+      --text: #1f2329;
+      --muted: #646a73;
+      --primary: #1677ff;
+      --primary-hover: #0958d9;
+      --primary-soft: #e8f3ff;
+      --primary-line: #d6e8ff;
+      --success: #00b42a;
+      --success-text: #009a29;
+      --success-soft: #e8ffea;
+      --warning: #ff7d00;
+      --warning-text: #d46b08;
+      --warning-soft: #fff7e6;
+      --warning-line: #ffe4ba;
+      --danger: #f53f3f;
+      --danger-text: #cf1322;
+      --danger-soft: #fff1f0;
+      --danger-line: #ffccc7;
+      --risk: #f77234;
+      --risk-soft: #fff3e8;
+      --risk-line: #ffd8bf;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       --radius-xl: 16px;
       --radius-lg: 14px;
       --radius-md: 12px;
@@ -3324,20 +3326,18 @@
       font-size: 12px;
     }
 
-    /* ===== 东方红橙蓝配色 ===== */
+    /* ===== 钉钉/飞书式清亮办公风 ===== */
     body {
       background: var(--bg);
       color: var(--text);
     }
 
+    .app-header {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom-color: var(--line);
+    }
+
     .primary-button,
-    .check-task-button,
-    .app-header .nav-tab.active,
-    .work-tab.active,
-    .filter-chip.active,
-    .task-view-bar .filter-chip.active,
-    .side-dock-tab.active,
-    .view-toggle button.active,
     .reminder-toast {
       background: var(--primary);
       border-color: var(--primary);
@@ -3345,12 +3345,10 @@
       box-shadow: none;
     }
 
-    .primary-button:hover,
-    .check-task-button:hover,
-    .work-tab.active:hover,
-    .filter-chip.active:hover {
+    .primary-button:hover {
       background: var(--primary-hover);
       border-color: var(--primary-hover);
+      color: #fff;
     }
 
     .ghost-button,
@@ -3360,22 +3358,35 @@
     .side-dock-tab,
     .dock-rail button {
       color: var(--text);
-      border-color: var(--line);
+      border-color: transparent;
       background: #fff;
+    }
+
+    .app-header .nav-tab.active,
+    .app-header .nav-tab.active:hover,
+    .work-tab.active,
+    .work-tab.active:hover,
+    .filter-chip.active,
+    .filter-chip.active:hover,
+    .task-view-bar .filter-chip.active,
+    .side-dock-tab.active,
+    .view-toggle button.active,
+    .check-task-button,
+    .check-task-button:hover,
+    .row-action {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: var(--primary-line);
+      box-shadow: none;
     }
 
     .overview-card.is-primary strong,
     .metric-cell strong,
     .text-action,
-    .row-action,
     .member-task-add,
     .detail-back,
     .reminder-clear {
       color: var(--primary);
-    }
-
-    .row-action {
-      background: var(--primary-soft);
     }
 
     .overview-card.is-danger strong,
@@ -3415,7 +3426,7 @@
     .status-done,
     .priority-low,
     .priority-select-low {
-      color: var(--success);
+      color: var(--success-text);
       background: var(--success-soft);
     }
 
@@ -3429,9 +3440,13 @@
     .events-toolbar,
     .month-calendar,
     .week-view,
-    .event-list-view {
+    .event-list-view,
+    .reminder-group,
+    .reminder-card {
       border-color: var(--line);
       background: var(--panel);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
     }
 
     .member-card.selected,
@@ -3455,49 +3470,22 @@
 
     .calendar-day.today,
     .week-col.today {
-      border-color: var(--primary);
+      border-color: var(--primary-line);
       background: var(--primary-soft);
     }
 
     .calendar-day.today .calendar-day-num {
       background: var(--primary);
-    }
-
-    .event-list-item {
-      background: var(--primary-soft);
-    }
-
-    .event-list-item:hover {
-      background: #e4eef6;
-    }
-
-    .table-progress-range {
-      background: linear-gradient(90deg, var(--progress-color, var(--primary)) var(--progress-value, 0%), #e7ebef 0);
-    }
-
-    .side-dock-tab.active,
-    .dock-rail button:hover {
       color: #fff;
     }
 
-    .app-header .nav-tab.active,
-    .app-header .nav-tab.active:hover,
-    .work-tab.active,
-    .filter-chip.active,
-    .task-view-bar .filter-chip.active,
-    .side-dock-tab.active,
-    .view-toggle button.active,
-    .primary-button,
-    .check-task-button,
-    .calendar-day.today .calendar-day-num,
-    .event-type-option.selected {
-      color: #ffffff;
+    .event-list-item,
+    .event-list-item:hover {
+      background: var(--primary-soft);
     }
 
-    .app-header .nav-tab.active,
-    .app-header .nav-tab.active:hover {
-      background: var(--primary);
-      border-color: var(--primary);
+    .table-progress-range {
+      background: linear-gradient(90deg, var(--progress-color, var(--primary)) var(--progress-value, 0%), #eef1f5 0);
     }
 
     .danger-button {
@@ -3508,7 +3496,11 @@
     .close-button,
     .dialog-close {
       color: var(--text);
-      background: #eef1f4;
+      background: #f2f3f5;
+    }
+
+    .event-type-option.selected {
+      color: #fff;
     }
   </style>
 </head>
@@ -3669,13 +3661,13 @@
         <button class="primary-button" id="addEventButton" type="button" style="margin-left:auto;">+ 新建事件</button>
       </div>
       <div style="display:flex;gap:14px;padding:6px 4px;font-size:12px;color:#666;flex-wrap:wrap;" id="eventLegend">
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2b5b84;margin-right:4px;"></span>会议</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2f7d6b;margin-right:4px;"></span>客户拜访</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#bc4749;margin-right:4px;"></span>截止节点</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#c9732b;margin-right:4px;"></span>评审</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#1677ff;margin-right:4px;"></span>会议</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00b42a;margin-right:4px;"></span>客户拜访</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#f53f3f;margin-right:4px;"></span>截止节点</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ff7d00;margin-right:4px;"></span>评审</span>
         <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#5c6b7a;margin-right:4px;"></span>培训</span>
         <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#52606d;margin-right:4px;"></span>其他</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2f7d6b;margin-right:4px;"></span>任务截止</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00b42a;margin-right:4px;"></span>任务截止</span>
       </div>
       <div id="eventCalendarWrap"></div>
     </div>
@@ -4164,10 +4156,10 @@
     ];
 
     const eventTypeMeta = {
-      meeting: { label: "会议", color: "#2b5b84" },
-      visit: { label: "客户拜访", color: "#2f7d6b" },
-      deadline: { label: "截止节点", color: "#bc4749" },
-      review: { label: "评审", color: "#c9732b" },
+      meeting: { label: "会议", color: "#1677ff" },
+      visit: { label: "客户拜访", color: "#00b42a" },
+      deadline: { label: "截止节点", color: "#f53f3f" },
+      review: { label: "评审", color: "#ff7d00" },
       training: { label: "培训", color: "#5c6b7a" },
       other: { label: "其他", color: "#52606d" }
     };
@@ -5552,10 +5544,10 @@
     function renderStatsGrid() {
       if (!statsGrid) return;
       const stats = [
-        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "todo").length, label: "待开始", color: "#c9732b" },
-        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "doing").length, label: "进行中", color: "#2b5b84" },
-        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length, label: "已延期", color: "#bc4749" },
-        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "done").length, label: "已完成", color: "#2f7d6b" }
+        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "todo").length, label: "待开始", color: "#ff7d00" },
+        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "doing").length, label: "进行中", color: "#1677ff" },
+        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length, label: "已延期", color: "#f53f3f" },
+        { value: state.tasks.filter((task) => getEffectiveTaskStatus(task) === "done").length, label: "已完成", color: "#00b42a" }
       ];
 
       statsGrid.innerHTML = stats.map((item) => `
@@ -5767,10 +5759,10 @@
       }).join(" ");
       return `
         <svg class="trend-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="任务趋势">
-          <polyline fill="none" stroke="#2f7d6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${points}"></polyline>
+          <polyline fill="none" stroke="#00b42a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${points}"></polyline>
           ${points.split(" ").map((point) => {
             const [x, y] = point.split(",");
-            return `<circle cx="${x}" cy="${y}" r="4" fill="#2f7d6b"></circle>`;
+            return `<circle cx="${x}" cy="${y}" r="4" fill="#00b42a"></circle>`;
           }).join("")}
         </svg>
         <div class="manager-list">
@@ -5786,7 +5778,7 @@
           label: member.name,
           shortLabel: member.name.slice(0, 2),
           value: tasks.filter((task) => task.status !== "done").length,
-          color: member.id === state.selectedMemberId ? "#3d6f99" : "#2b5b84"
+          color: member.id === state.selectedMemberId ? "#4096ff" : "#1677ff"
         };
       });
     }
@@ -5894,7 +5886,7 @@
                   <strong>${computeMemberProgress(member.id)}%</strong>
                 </div>
                 <div class="progress-track">
-                  <span class="progress-fill" style="width:${computeMemberProgress(member.id)}%; background:${delayedCount ? "#bc4749" : "#2b5b84"};"></span>
+                  <span class="progress-fill" style="width:${computeMemberProgress(member.id)}%; background:${delayedCount ? "#f53f3f" : "#1677ff"};"></span>
                 </div>
                 <div class="member-task-list">${taskMarkup}</div>
               </article>
@@ -6091,7 +6083,7 @@
                   <td class="${task.status === "done" ? "editable-date" : ""}" data-date-field="completedAt" data-task-id="${task.id}" title="${task.status === "done" ? "点击录入实际完成时间" : "任务完成后才会显示完成日期"}">${task.status === "done" ? `<button class="date-edit-button" type="button">${task.completedAt || "填写完成时间"}</button>` : `<span class="date-empty">—</span>`}</td>
                   <td>
                     <div class="table-progress">
-                      <input class="table-progress-range" type="range" min="0" max="100" step="5" value="${task.progress}" data-progress-task="${task.id}" style="--progress-value:${task.progress}%; --progress-color:${effectiveStatus === "delayed" ? "#bc4749" : effectiveStatus === "done" ? "#2f7d6b" : "#2b5b84"};" aria-label="拖拽修改任务进度">
+                      <input class="table-progress-range" type="range" min="0" max="100" step="5" value="${task.progress}" data-progress-task="${task.id}" style="--progress-value:${task.progress}%; --progress-color:${effectiveStatus === "delayed" ? "#f53f3f" : effectiveStatus === "done" ? "#00b42a" : "#1677ff"};" aria-label="拖拽修改任务进度">
                       <strong data-progress-value="${task.id}">${task.progress}%</strong>
                     </div>
                   </td>
@@ -6228,7 +6220,7 @@
           </div>
         </div>
         <div class="progress-track">
-          <span class="progress-fill" style="width:${member.progress || 0}%; background:${member.status === "delayed" ? "#bc4749" : member.status === "done" ? "#2f7d6b" : "#2b5b84"};"></span>
+          <span class="progress-fill" style="width:${member.progress || 0}%; background:${member.status === "delayed" ? "#f53f3f" : member.status === "done" ? "#00b42a" : "#1677ff"};"></span>
         </div>
         <div class="detail-list">
           <div class="detail-item">
@@ -7007,7 +6999,7 @@
             .member-block { margin-top: 26px; page-break-inside: avoid; }
             .member-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
             .member-header h2 { margin: 0 0 4px; font-size: 20px; }
-            .member-tag { padding: 8px 12px; border-radius: 999px; background: #eef3ff; color: #2b5b84; font-size: 12px; }
+            .member-tag { padding: 8px 12px; border-radius: 999px; background: #eef3ff; color: #1677ff; font-size: 12px; }
             table { width: 100%; border-collapse: collapse; }
             th, td { padding: 10px 8px; border: 1px solid #dfe5f1; text-align: left; font-size: 13px; }
             th { background: #f2f5fb; }
@@ -7182,7 +7174,7 @@
           label: member.name,
           shortLabel: member.name.slice(0, 2),
           value: tasks.length,
-          color: member.id === state.selectedMemberId ? "#3d6f99" : "#2b5b84"
+          color: member.id === state.selectedMemberId ? "#4096ff" : "#1677ff"
         };
       });
     }
@@ -7211,14 +7203,14 @@
           <div class="axis-labels"><span>${topLabel}</span><span>${middleLabel}</span><span>0</span></div>
           <div class="axis-plot">
             ${items.map((item) => `
-              <div class="axis-bar" title="${item.label}: ${item.value}" style="height:${Math.max(4, Math.round(item.value / max * maxHeight))}px; background:${item.color || "#2b5b84"};">
+              <div class="axis-bar" title="${item.label}: ${item.value}" style="height:${Math.max(4, Math.round(item.value / max * maxHeight))}px; background:${item.color || "#1677ff"};">
                 <span class="axis-value-label">${item.value}${item.unit || ""}</span>
                 <em>${item.label}</em>
               </div>
             `).join("")}
           </div>
         </div>
-        <div class="chart-legend">${items.map((item) => `<span><i class="legend-dot" style="background:${item.color || "#2b5b84"}"></i>${item.label}${item.unit === "%" ? " 平均进度" : ""}</span>`).join("")}</div>
+        <div class="chart-legend">${items.map((item) => `<span><i class="legend-dot" style="background:${item.color || "#1677ff"}"></i>${item.label}${item.unit === "%" ? " 平均进度" : ""}</span>`).join("")}</div>
       `;
     }
 
@@ -7228,7 +7220,7 @@
       const workloadRate = metrics.total ? Math.round(active / metrics.total * 100) : 0;
       const idleRate = Math.max(0, 100 - workloadRate);
       const perMember = memberCount ? (pending / memberCount).toFixed(1).replace(/\.0$/, "") : "0";
-      const gaugeColor = workloadRate >= 80 ? "#bc4749" : workloadRate >= 55 ? "#c9732b" : "#2b5b84";
+      const gaugeColor = workloadRate >= 80 ? "#f53f3f" : workloadRate >= 55 ? "#ff7d00" : "#1677ff";
       return `
         <div class="workload-card">
           <div class="workload-gauge" style="--gauge-value:${workloadRate}%; --gauge-color:${gaugeColor};">
@@ -7251,7 +7243,7 @@
 
     function getFilteredMemberItems(tasks) {
       const counts = new Map();
-      const memberPalette = ["#2b5b84", "#c9732b", "#bc4749", "#2f7d6b", "#3d6f99", "#8f3d3a", "#5c6b7a", "#8a4b16"];
+      const memberPalette = ["#1677ff", "#ff7d00", "#f53f3f", "#00b42a", "#4096ff", "#f77234", "#5c6b7a", "#d46b08"];
       tasks.forEach((task) => counts.set(task.memberId, (counts.get(task.memberId) || 0) + 1));
       const sourceMembers = state.activeMemberFilter === "all"
         ? state.members
@@ -7275,7 +7267,7 @@
         const start = cursor;
         const end = cursor + Number(item.value) / total * 100;
         cursor = end;
-        return `${item.color || "#2b5b84"} ${start}% ${end}%`;
+        return `${item.color || "#1677ff"} ${start}% ${end}%`;
       }).join(", ");
       return `
         <div class="donut-detail">
@@ -7285,7 +7277,7 @@
             </div>
           </div>
           <div class="donut-label-list">
-            ${visibleItems.map((item) => `<span><i class="legend-dot" style="background:${item.color || "#2b5b84"}"></i>${item.label}<strong>${item.value}</strong></span>`).join("")}
+            ${visibleItems.map((item) => `<span><i class="legend-dot" style="background:${item.color || "#1677ff"}"></i>${item.label}<strong>${item.value}</strong></span>`).join("")}
           </div>
         </div>
       `;
@@ -7303,7 +7295,7 @@
       return [...map.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .slice(-7)
-        .map(([label, value]) => ({ label: label.slice(5), value, color: "#2b5b84" }));
+        .map(([label, value]) => ({ label: label.slice(5), value, color: "#1677ff" }));
     }
 
     function getCreatedTrendByDateItems(tasks) {
@@ -7315,7 +7307,7 @@
       return [...map.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .slice(-7)
-        .map(([label, value]) => ({ label: label.slice(5), value, color: "#2b5b84" }));
+        .map(([label, value]) => ({ label: label.slice(5), value, color: "#1677ff" }));
     }
 
     function renderHorizontalTrend(items) {
@@ -7443,10 +7435,10 @@
         </table>`;
 
       const statusItems = [
-        { label: "待开始", value: metrics.todo, color: "#c9732b" },
-        { label: "进行中", value: metrics.doing, color: "#2b5b84" },
-        { label: "已延期", value: metrics.delayed, color: "#bc4749" },
-        { label: "已完成", value: metrics.done, color: "#2f7d6b" }
+        { label: "待开始", value: metrics.todo, color: "#ff7d00" },
+        { label: "进行中", value: metrics.doing, color: "#1677ff" },
+        { label: "已延期", value: metrics.delayed, color: "#f53f3f" },
+        { label: "已完成", value: metrics.done, color: "#00b42a" }
       ];
       const memberItems = getFilteredMemberItems(visibleTasks);
       const completionTrendItems = getTrendByDateItems(visibleTasks);
@@ -7461,10 +7453,10 @@
         return task.status !== "done" && due > getDateOffset(3) && due <= getDateOffset(7);
       }).length;
       const timeItems = [
-        { label: "今日到期", value: metrics.dueToday, color: "#c9732b" },
-        { label: "1至3天内到期", value: dueSoonExclusive, color: "#2b5b84" },
-        { label: "4至7天内到期", value: dueWeekExclusive, color: "#8a4b16" },
-        { label: "已延期", value: metrics.delayed, color: "#bc4749" }
+        { label: "今日到期", value: metrics.dueToday, color: "#ff7d00" },
+        { label: "1至3天内到期", value: dueSoonExclusive, color: "#1677ff" },
+        { label: "4至7天内到期", value: dueWeekExclusive, color: "#d46b08" },
+        { label: "已延期", value: metrics.delayed, color: "#f53f3f" }
       ];
 
       if (state.managerTab === "statistics") {
@@ -7497,14 +7489,14 @@
             <article class="manager-card">
               <h3>任务概览</h3>
               ${renderMetricBoard([
-                { label: "总任务", value: metrics.total, color: "#2b5b84" },
-                { label: "未完成", value: metrics.pending, color: "#c9732b" },
-                { label: "进行中", value: metrics.doing, color: "#2b5b84" },
-                { label: "已延期", value: metrics.delayed, color: "#bc4749" },
-                { label: "已完成", value: metrics.done, color: "#2f7d6b" },
-                { label: "今天到期", value: metrics.dueToday, color: "#c9732b" },
-                { label: "按时完成率(%)", value: onTimeRate, color: "#2f7d6b" },
-                { label: "平均延期天数", value: avgDelayDays, color: "#bc4749" }
+                { label: "总任务", value: metrics.total, color: "#1677ff" },
+                { label: "未完成", value: metrics.pending, color: "#ff7d00" },
+                { label: "进行中", value: metrics.doing, color: "#1677ff" },
+                { label: "已延期", value: metrics.delayed, color: "#f53f3f" },
+                { label: "已完成", value: metrics.done, color: "#00b42a" },
+                { label: "今天到期", value: metrics.dueToday, color: "#ff7d00" },
+                { label: "按时完成率(%)", value: onTimeRate, color: "#00b42a" },
+                { label: "平均延期天数", value: avgDelayDays, color: "#f53f3f" }
               ])}
             </article>
             <article class="manager-card chart-card">
@@ -7677,7 +7669,7 @@
         html += `<div class="calendar-day ${isOther ? "other-month" : ""} ${isToday ? "today" : ""}" data-date="${ds}">`;
         html += `<div class="calendar-day-num">${cd.getDate()}</div>`;
         dueTasks.slice(0, 2).forEach((task) => {
-          html += `<span class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#2f7d6b">截止 · ${escapeHtml(task.title)}</span>`;
+          html += `<span class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#00b42a">截止 · ${escapeHtml(task.title)}</span>`;
         });
         evs.slice(0, 2).forEach((ev) => {
           const cls = ev.status === "done" ? "done" : "";
@@ -7726,7 +7718,7 @@
         html += `<div class="week-col ${ds === TODAY ? "today" : ""}" data-date="${ds}">`;
         html += `<div class="week-col-head"><div class="dow">周${weekdays[i]}</div><div class="dnum">${d.getDate()}</div></div>`;
         dueTasks.forEach((task) => {
-          html += `<div class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#2f7d6b;margin-bottom:4px;">截止 · ${escapeHtml(task.title)}</div>`;
+          html += `<div class="event-chip task-due-chip" data-task-id="${task.id}" style="background:#00b42a;margin-bottom:4px;">截止 · ${escapeHtml(task.title)}</div>`;
         });
         evs.forEach((ev) => {
           const cls = ev.status === "done" ? "done" : "";
@@ -7844,7 +7836,7 @@
       let html = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">';
       html += '<span style="width:12px;height:12px;border-radius:50%;background:' + color + ';display:inline-block;"></span>';
       html += '<span style="font-size:12px;color:' + color + ';font-weight:600;">' + label + '</span>';
-      if (ev.status === "done") html += '<span style="font-size:12px;color:#2f7d6b;margin-left:8px;">✓ 已完成</span>';
+      if (ev.status === "done") html += '<span style="font-size:12px;color:#00b42a;margin-left:8px;">✓ 已完成</span>';
       if (ev.status === "cancelled") html += '<span style="font-size:12px;color:#999;margin-left:8px;">已取消</span>';
       html += '</div>';
       html += '<h3 style="margin:0 0 12px;font-size:20px;color:#1a1a2e;">' + escapeHtml(ev.title) + '</h3>';
@@ -7860,7 +7852,7 @@
       html += '</div>';
       html += '<div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end;">';
       html += '<button onclick="closeEventDetail()" style="padding:8px 16px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;">关闭</button>';
-      html += '<button onclick="closeEventDetail();openEventDialog(null,\'' + ev.id + '\')" style="padding:8px 16px;border:none;border-radius:8px;background:#2b5b84;color:#fff;cursor:pointer;">编辑</button>';
+      html += '<button onclick="closeEventDetail();openEventDialog(null,\'' + ev.id + '\')" style="padding:8px 16px;border:none;border-radius:8px;background:#1677ff;color:#fff;cursor:pointer;">编辑</button>';
       html += '</div>';
       document.getElementById("eventDetailContent").innerHTML = html;
       document.getElementById("eventDetailBackdrop").classList.remove("hidden");
