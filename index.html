@@ -3364,7 +3364,6 @@
       background: #fff;
     }
 
-    .app-header .nav-tab.active,
     .overview-card.is-primary strong,
     .metric-cell strong,
     .text-action,
@@ -3479,6 +3478,37 @@
     .side-dock-tab.active,
     .dock-rail button:hover {
       color: #fff;
+    }
+
+    .app-header .nav-tab.active,
+    .app-header .nav-tab.active:hover,
+    .work-tab.active,
+    .filter-chip.active,
+    .task-view-bar .filter-chip.active,
+    .side-dock-tab.active,
+    .view-toggle button.active,
+    .primary-button,
+    .check-task-button,
+    .calendar-day.today .calendar-day-num,
+    .event-type-option.selected {
+      color: #ffffff;
+    }
+
+    .app-header .nav-tab.active,
+    .app-header .nav-tab.active:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .danger-button {
+      color: var(--danger-text);
+      background: var(--danger-soft);
+    }
+
+    .close-button,
+    .dialog-close {
+      color: var(--text);
+      background: #eef1f4;
     }
   </style>
 </head>
