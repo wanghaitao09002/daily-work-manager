@@ -1858,11 +1858,11 @@
     .calendar-day.today { border-color: var(--primary); background: rgba(69,103,247,0.04); }
     .calendar-day-num { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .calendar-day.today .calendar-day-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; }
-    .event-chip { display: block; padding: 2px 6px; margin-bottom: 2px; border-radius: 5px; font-size: 11px; line-height: 1.4; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; transition: opacity 0.15s ease; }
+    .event-chip { display: block; padding: 2px 6px; margin-bottom: 2px; border-radius: 5px; font-size: 12px; line-height: 1.4; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; transition: opacity 0.15s ease; }
     .event-chip:hover { opacity: 0.85; }
     .event-chip.done { opacity: 0.5; text-decoration: line-through; }
     .event-chip.cancelled { opacity: 0.35; text-decoration: line-through; }
-    .event-more { font-size: 11px; color: var(--muted); cursor: pointer; padding: 0 6px; }
+    .event-more { font-size: 12px; color: var(--muted); cursor: pointer; padding: 0 6px; }
 
     .week-view { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 20px; }
     .week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; }
@@ -2118,7 +2118,7 @@
       --panel: #ffffff;
       --line: #d9e0ea;
       --text: #1b2433;
-      --muted: #5b677a;
+      --muted: #4b5563;
       --primary: #2f54d8;
       --primary-soft: #e8edff;
       --success: #0f8a62;
@@ -2673,16 +2673,20 @@
       grid-template-columns: minmax(0, 1fr) var(--dock-width);
       gap: var(--dock-gap);
       align-items: stretch;
-      min-height: calc(100vh - 65px);
-      padding: 0 var(--page-gutter) 20px;
+      height: calc(100vh - var(--app-header-height, 64px));
+      min-height: 0;
+      padding: 0 var(--page-gutter) 12px;
+      overflow: hidden;
     }
 
     .shell.panel-collapsed {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 48px;
     }
 
     .main-column {
       min-width: 0;
+      min-height: 0;
+      overflow: auto;
     }
 
     .workspace,
@@ -2711,8 +2715,19 @@
     }
 
     .overview-card strong {
-      margin-top: 8px;
-      font-size: 32px;
+      margin-top: 4px;
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .overview-card,
+    .task-table,
+    .table-progress strong,
+    .editable-date,
+    .metric-cell strong,
+    .summary-metric strong {
+      font-variant-numeric: tabular-nums;
     }
 
     .follow-board {
@@ -2776,43 +2791,66 @@
       padding: 18px 20px 20px;
     }
 
+    #taskTableWrap {
+      max-height: calc(100vh - 280px);
+      overflow: auto;
+    }
+
     .task-table {
-      min-width: 1120px;
+      min-width: 1280px;
       font-size: 14px;
     }
 
     .task-table th,
     .task-table td {
-      padding: 12px 10px;
+      padding: 8px 10px;
+      height: 50px;
     }
 
     .task-table th {
-      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f8fafc;
+      font-size: 12px;
       letter-spacing: 0.02em;
     }
 
-    .task-table th:nth-child(1),
-    .task-table td:nth-child(1) { width: 128px; }
+    .task-table .check-col {
+      width: 42px;
+      text-align: center;
+      overflow: visible;
+    }
+
     .task-table th:nth-child(2),
-    .task-table td:nth-child(2) { width: auto; min-width: 240px; }
+    .task-table td:nth-child(2) { width: 128px; }
     .task-table th:nth-child(3),
-    .task-table td:nth-child(3) { width: 100px; }
+    .task-table td:nth-child(3) { width: auto; min-width: 280px; }
     .task-table th:nth-child(4),
-    .task-table td:nth-child(4),
+    .task-table td:nth-child(4) { width: 100px; }
     .task-table th:nth-child(5),
     .task-table td:nth-child(5),
     .task-table th:nth-child(6),
-    .task-table td:nth-child(6) { width: 122px; }
+    .task-table td:nth-child(6),
     .task-table th:nth-child(7),
-    .task-table td:nth-child(7) { width: 168px; }
+    .task-table td:nth-child(7) { width: 122px; }
     .task-table th:nth-child(8),
-    .task-table td:nth-child(8) { width: 118px; }
+    .task-table td:nth-child(8) { width: 168px; }
     .task-table th:nth-child(9),
-    .task-table td:nth-child(9) { width: 138px; }
+    .task-table td:nth-child(9) { width: 118px; }
+    .task-table th:nth-child(10),
+    .task-table td:nth-child(10) { width: 138px; }
 
+    .task-table td:nth-child(2),
     .task-table td:nth-child(4),
+    .task-table td:nth-child(9),
+    .task-table td:nth-child(10) {
+      overflow: visible;
+    }
+
     .task-table td:nth-child(5),
     .task-table td:nth-child(6),
+    .task-table td:nth-child(7),
     .task-table .editable-date,
     .task-table .date-edit-button {
       white-space: nowrap;
@@ -2941,6 +2979,47 @@
       display: none;
     }
 
+    .dock-rail {
+      display: none;
+    }
+
+    .shell.panel-collapsed .dock-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .dock-rail button {
+      writing-mode: vertical-rl;
+      padding: 12px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dock-detail-empty {
+      display: none;
+      padding: 20px 16px;
+    }
+
+    .shell[data-dock-mode="detail"] .dock-detail-empty {
+      display: block;
+    }
+
+    .shell[data-dock-mode="detail"] .side-dock .detail-drawer:not([hidden]) ~ .dock-detail-empty,
+    .shell[data-dock-mode="detail"]:has(.detail-drawer:not([hidden])) .dock-detail-empty {
+      display: none;
+    }
+
     .side-dock-head {
       display: flex;
       align-items: center;
@@ -3066,40 +3145,40 @@
       pointer-events: auto;
     }
 
+    @media (min-width: 1360px) {
+      .follow-board {
+        display: none;
+      }
+
+      body {
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 1679px) and (min-width: 1360px) {
+      :root {
+        --dock-width: 380px;
+      }
+    }
+
+    @media (min-width: 1680px) {
+      :root {
+        --dock-width: 410px;
+      }
+    }
+
     @media (max-width: 1599px) {
       :root {
         --page-gutter: 16px;
-        --dock-width: 340px;
         --dock-gap: 12px;
       }
 
       .task-table {
-        min-width: 980px;
+        min-width: 1180px;
       }
 
-      .task-table th,
-      .task-table td {
-        padding: 10px 8px;
-      }
-
-      .task-table th:nth-child(1),
-      .task-table td:nth-child(1) { width: 108px; }
-      .task-table th:nth-child(2),
-      .task-table td:nth-child(2) { min-width: 200px; }
       .task-table th:nth-child(3),
-      .task-table td:nth-child(3) { width: 84px; }
-      .task-table th:nth-child(4),
-      .task-table td:nth-child(4),
-      .task-table th:nth-child(5),
-      .task-table td:nth-child(5),
-      .task-table th:nth-child(6),
-      .task-table td:nth-child(6) { width: 108px; }
-      .task-table th:nth-child(7),
-      .task-table td:nth-child(7) { width: 128px; }
-      .task-table th:nth-child(8),
-      .task-table td:nth-child(8) { width: 100px; }
-      .task-table th:nth-child(9),
-      .task-table td:nth-child(9) { width: 118px; }
+      .task-table td:nth-child(3) { min-width: 220px; }
     }
 
     @media (max-width: 1359px) {
@@ -3135,8 +3214,24 @@
         top: var(--app-header-height, 72px);
       }
 
-      .shell.panel-collapsed .side-dock {
+      .shell.panel-collapsed .side-dock,
+      .dock-rail,
+      .shell.panel-collapsed .dock-rail {
         display: none;
+      }
+
+      body {
+        overflow: auto;
+      }
+
+      .shell,
+      .shell.panel-collapsed {
+        height: auto;
+        overflow: visible;
+      }
+
+      .main-column {
+        overflow: visible;
       }
     }
 
@@ -3170,6 +3265,45 @@
       .side-dock {
         width: 100vw;
       }
+    }
+
+    .mini-task-select,
+    .table-task-select,
+    .status-pill,
+    .priority-pill,
+    .metric-cell span,
+    .axis-labels,
+    .axis-bar em,
+    .chart-legend,
+    .trend-date-label,
+    .trend-y-label,
+    .gantt-scale span,
+    .event-chip,
+    .event-more,
+    .side-panel .status-pill,
+    .side-panel .priority-pill,
+    .mini-bar-row,
+    .bar-item,
+    .workload-gauge span,
+    .donut-center-label {
+      font-size: 12px;
+    }
+
+    .metric-cell strong {
+      font-size: 26px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .axis-labels,
+    .axis-value-label,
+    .axis-bar em,
+    .trend-date-label,
+    .trend-y-label,
+    .profile-meta,
+    .detail-note,
+    .member-role,
+    .member-meta {
+      font-size: 12px;
     }
   </style>
 </head>
@@ -3345,13 +3479,16 @@
       <div class="side-dock-head">
         <div class="side-dock-tabs" role="tablist" aria-label="侧栏内容">
           <button class="side-dock-tab active" type="button" data-dock-tab="reminders" role="tab">提醒</button>
-          <button class="side-dock-tab" type="button" data-dock-tab="search" role="tab">搜索</button>
-          <button class="side-dock-tab" type="button" data-dock-tab="manage" role="tab">管理</button>
           <button class="side-dock-tab" type="button" data-dock-tab="detail" role="tab">详情</button>
+          <button class="side-dock-tab" type="button" data-dock-tab="manage" role="tab">管理</button>
         </div>
         <button class="ghost-button compact-button" id="collapseDockButton" type="button">收起</button>
       </div>
       <div class="side-dock-body" id="sideDockBody">
+        <div class="dock-detail-empty" id="dockDetailEmpty">
+          <strong>还没有选中任务</strong>
+          <p class="section-note">点击任务名称、提醒条目或看板卡片后，这里会显示详情。</p>
+        </div>
   <aside class="side-panel" id="sidePanel">
     <div class="side-top">
       <div>
@@ -3475,6 +3612,11 @@
   </aside>
       </div>
     </aside>
+    <nav class="dock-rail" id="dockRail" aria-label="侧栏快捷入口" hidden>
+      <button type="button" data-dock-tab="reminders">提醒</button>
+      <button type="button" data-dock-tab="detail">详情</button>
+      <button type="button" data-dock-tab="manage">管理</button>
+    </nav>
   </div>
 
   <div class="panel-backdrop" id="panelBackdrop" hidden></div>
@@ -3688,7 +3830,7 @@
       <div id="eventDetailContent" style="padding:20px;"></div>
     </div>
   </div>
-  <div class="reminder-toast" id="reminderToast"></div>'
+  <div class="reminder-toast" id="reminderToast"></div>
   <div class="toast" id="toast"></div>
   <div class="modal-backdrop hidden" id="errorDialogBackdrop" style="z-index:9999;">
     <section class="task-dialog" role="alertdialog" aria-modal="true" style="max-width:400px;width:90%;">
@@ -4693,28 +4835,6 @@
       }
     }
 
-    async function changeCloudPassword() {
-      if (!cloudClient || !cloudUser) {
-        showToast("请先登录云端账号");
-        return;
-      }
-      const nextPassword = window.prompt("请输入新的登录密码（至少 6 位）");
-      if (nextPassword === null) {
-        return;
-      }
-      if (nextPassword.trim().length < 6) {
-        showToast("新密码至少需要 6 位");
-        return;
-      }
-      const { error } = await cloudClient.auth.updateUser({ password: nextPassword.trim() });
-      if (error) {
-        showToast("修改密码失败：" + error.message);
-        return;
-      }
-      cloudPassword.value = "";
-      showToast("登录密码已修改");
-      setCloudStatus("登录密码已修改，请牢记新密码。", "online");
-    }
 
     function formatStatusCount(tasks, status) {
       return tasks.filter((task) => task.status === status).length;
@@ -5476,98 +5596,6 @@
       });
     }
 
-    function renderTaskManager() {
-      if (!taskManagerContent) return;
-      document.querySelectorAll("[data-manager-tab]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.managerTab === state.managerTab);
-      });
-
-      const metrics = getTaskMetrics();
-      const statusItems = [
-        { label: "待开始", value: metrics.todo, color: "#ffb100" },
-        { label: "进行中", value: metrics.doing, color: "#4567f7" },
-        { label: "已延期", value: metrics.delayed, color: "#ef5b5b" },
-        { label: "已完成", value: metrics.done, color: "#1fa97c" }
-      ];
-      const memberItems = getMemberLoadItems();
-      const trendItems = getTaskTrendItems();
-      const workloadDone = metrics.total ? Math.round(metrics.done / metrics.total * 100) : 0;
-
-      if (state.managerTab === "statistics") {
-        taskManagerContent.innerHTML = `
-          <div class="chart-grid">
-            <article class="manager-card"><h3>任务进度分析</h3>${renderBarChart(statusItems)}</article>
-            <article class="manager-card"><h3>任务完成趋势</h3>${renderTrendLine(trendItems)}</article>
-            <article class="manager-card"><h3>任务状态分布</h3>${renderDonut(statusItems)}</article>
-            <article class="manager-card"><h3>任务成员分布</h3>${memberItems.length ? renderDonut(memberItems.map((item) => ({ ...item, color: item.color || "#31a8f0" }))) : `<div class="empty-chart">暂无成员数据</div>`}</article>
-          </div>
-        `;
-        return;
-      }
-
-      taskManagerContent.innerHTML = `
-        <div class="manager-layout">
-          <div class="manager-grid">
-            <article class="manager-card">
-              <h3>任务概览</h3>
-              <div class="summary-metrics">
-                <div class="summary-metric"><span>任务数</span><strong>${metrics.total}</strong></div>
-                <div class="summary-metric"><span>已完成</span><strong>${metrics.done}</strong></div>
-                <div class="summary-metric"><span>未完成</span><strong>${metrics.pending}</strong></div>
-                <div class="summary-metric"><span>已延期</span><strong>${metrics.delayed}</strong></div>
-              </div>
-              ${renderMiniBars(statusItems)}
-            </article>
-            <article class="manager-card">
-              <h3>任务管理</h3>
-              <div class="manager-list">
-                <div class="manager-list-item"><strong>当前账号</strong><span>${cloudUser ? cloudUser.email : "未登录"}</span></div>
-                <div class="manager-list-item"><strong>当前成员</strong><span>${getSelectedMember()?.name || "未选择"}</span></div>
-                <div class="manager-list-item"><strong>平均进度</strong><span>${metrics.avgProgress}%</span></div>
-                <div class="manager-list-item"><strong>今日到期</strong><span>${metrics.dueToday}</span></div>
-              </div>
-            </article>
-            <article class="manager-card">
-              <h3>工时概览</h3>
-              <div class="summary-metrics">
-                <div class="summary-metric"><span>工时总数</span><strong>${metrics.total * 2}</strong></div>
-                <div class="summary-metric"><span>人均任务</span><strong>${state.members.length ? Math.round(metrics.total / state.members.length) : 0}</strong></div>
-                <div class="summary-metric"><span>已报工</span><strong>${metrics.done * 2}</strong></div>
-                <div class="summary-metric"><span>未报工</span><strong>${metrics.pending * 2}</strong></div>
-              </div>
-            </article>
-            <article class="manager-card">
-              <h3>成员统计</h3>
-              ${memberItems.length ? renderMiniBars(memberItems) : `<div class="empty-chart">暂无成员数据</div>`}
-            </article>
-            <article class="manager-card">
-              <h3>忙闲分析</h3>
-              ${renderDonut([
-                { label: "已完成任务人员比例", value: workloadDone, color: "#35aaf2" },
-                { label: "未完成任务人员比例", value: Math.max(0, 100 - workloadDone), color: "#5a55d6" }
-              ])}
-            </article>
-            <article class="manager-card">
-              <h3>成员负荷</h3>
-              ${memberItems.length ? renderBarChart(memberItems) : `<div class="empty-chart">暂无成员数据</div>`}
-            </article>
-            <article class="manager-card">
-              <h3>任务趋势</h3>
-              ${renderTrendLine(trendItems)}
-            </article>
-            <article class="manager-card">
-              <h3>时间分析</h3>
-              ${renderDonut([
-                { label: "今日到期", value: metrics.dueToday, color: "#4567f7" },
-                { label: "三天内到期", value: metrics.dueThreeDays, color: "#1fa97c" },
-                { label: "七天内到期", value: metrics.dueSevenDays, color: "#ff9d2f" },
-                { label: "已延期", value: metrics.delayed, color: "#ef5b5b" }
-              ])}
-            </article>
-          </div>
-        </div>
-      `;
-    }
 
     function renderMembers() {
       const columns = ["auto", "1", "2", "3", "4", "5", "6"].includes(String(state.memberColumns)) ? String(state.memberColumns) : "auto";
@@ -5786,31 +5814,6 @@
         });
       });
 
-      employeeFilter.addEventListener("change", () => {
-        state.activeMemberFilter = employeeFilter.value;
-        saveState();
-        refreshTaskArea();
-      }, { once: true });
-
-      startDateFilter.addEventListener("change", () => {
-        state.startDateFilter = startDateFilter.value;
-        if (state.startDateFilter !== "custom") {
-          state.customStartDate = "";
-          state.customEndDate = "";
-        }
-        saveState();
-        refreshTaskArea();
-      }, { once: true });
-
-      [customStartDate, customEndDate].forEach((input) => {
-        input.addEventListener("change", () => {
-          state.startDateFilter = "custom";
-          state.customStartDate = customStartDate.value;
-          state.customEndDate = customEndDate.value;
-          saveState();
-          refreshTaskArea();
-        }, { once: true });
-      });
     }
 
     function renderTaskTable() {
@@ -5848,6 +5851,7 @@
         <table class="task-table">
           <thead>
             <tr>
+              <th class="check-col"><input type="checkbox" id="selectAllTasks" aria-label="全选当前任务"></th>
               <th>员工</th>
               <th>任务</th>
               <th>优先级</th>
@@ -5865,6 +5869,7 @@
               const effectiveStatus = getEffectiveTaskStatus(task);
               return `
                 <tr data-task-id="${task.id}" data-member-id="${task.memberId}" class="${task.id === state.selectedTaskId ? "selected-row" : ""}">
+                  <td class="check-col"><input class="batch-check" type="checkbox" data-batch-id="${task.id}" aria-label="选择任务"></td>
                   <td>
                     <select class="table-task-select" data-task-select="memberId" data-task-id="${task.id}" aria-label="转派任务">
                       ${state.members.map((m) => `<option value="${m.id}" ${m.id === task.memberId ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}
@@ -5904,6 +5909,9 @@
       taskTableWrap.querySelectorAll("tbody tr").forEach((row) => {
         row.addEventListener("click", () => {
           scheduleTaskSelection(row.dataset.memberId, row.dataset.taskId);
+          if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) {
+            window.DWMFeatures.openTaskDetail(row.dataset.taskId);
+          }
         });
         row.addEventListener("dblclick", () => {
           clearTimeout(taskClickTimer);
@@ -6849,10 +6857,30 @@
       return window.innerWidth >= 1360;
     }
 
+    const DOCK_PREF_KEY = "daily-work-manager-dock";
+
+    function readDockPrefs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DOCK_PREF_KEY) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveDockPrefs() {
+      localStorage.setItem(DOCK_PREF_KEY, JSON.stringify({
+        open: !shell.classList.contains("panel-collapsed"),
+        tab: shell.dataset.dockMode || "reminders"
+      }));
+    }
+
     function syncDockChrome() {
       const collapsed = shell.classList.contains("panel-collapsed");
       const expandDockButton = document.getElementById("expandDockButton");
-      if (expandDockButton) expandDockButton.hidden = !collapsed;
+      const dockRail = document.getElementById("dockRail");
+      if (expandDockButton) expandDockButton.hidden = !collapsed || isWideDock();
+      if (dockRail) dockRail.hidden = !(collapsed && isWideDock());
       if (panelBackdrop) {
         panelBackdrop.hidden = collapsed || isWideDock();
       }
@@ -6867,9 +6895,13 @@
       const reminderPanel = document.getElementById("reminderPanel");
       const searchPanel = document.getElementById("globalSearchPanel");
       const detailDrawer = document.getElementById("taskDetailDrawer");
+      const detailEmpty = document.getElementById("dockDetailEmpty");
       if (reminderPanel) reminderPanel.hidden = nextMode !== "reminders";
       if (searchPanel) searchPanel.hidden = nextMode !== "search";
-      if (detailDrawer) detailDrawer.hidden = nextMode !== "detail";
+      if (detailDrawer) detailDrawer.hidden = nextMode !== "detail" || !detailDrawer.innerHTML.trim();
+      if (detailEmpty) {
+        detailEmpty.hidden = !(nextMode === "detail" && (!detailDrawer || detailDrawer.hidden));
+      }
       if (nextMode === "reminders" && window.DWMFeatures && window.DWMFeatures.renderReminderCenter) {
         window.DWMFeatures.renderReminderCenter();
       }
@@ -6877,6 +6909,7 @@
         const input = document.getElementById("globalSearchInput");
         if (input) input.focus();
       }
+      saveDockPrefs();
     }
 
     function togglePanel(forceOpen) {
@@ -6892,6 +6925,7 @@
         if (!isWideDock()) shell.dataset.overlayOpen = "1";
       }
       syncDockChrome();
+      saveDockPrefs();
     }
 
     function openDock(mode) {
@@ -7009,253 +7043,6 @@
       `;
     }
 
-    function renderTaskManager() {
-      if (!taskManagerContent) return;
-      document.querySelectorAll("[data-manager-tab]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.managerTab === state.managerTab);
-      });
-
-      const visibleTasks = getManagerVisibleTasks();
-      const selectedMember = state.activeMemberFilter === "all" ? null : getMemberById(state.activeMemberFilter);
-      const metrics = {
-        total: visibleTasks.length,
-        done: visibleTasks.filter((task) => task.status === "done").length,
-        doing: visibleTasks.filter((task) => task.status === "doing").length,
-        todo: visibleTasks.filter((task) => task.status === "todo").length,
-        delayed: visibleTasks.filter((task) => task.status === "delayed" || new Date(normalizeTaskDates(task).due) < new Date(TODAY)).length,
-        avgProgress: visibleTasks.length ? Math.round(visibleTasks.reduce((sum, task) => sum + Number(task.progress || 0), 0) / visibleTasks.length) : 0,
-        dueToday: visibleTasks.filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done").length,
-        dueThreeDays: visibleTasks.filter((task) => {
-          const due = new Date(normalizeTaskDates(task).due);
-          const limit = new Date(TODAY);
-          limit.setDate(limit.getDate() + 3);
-          return due >= new Date(TODAY) && due <= limit && task.status !== "done";
-        }).length,
-        dueSevenDays: visibleTasks.filter((task) => {
-          const due = new Date(normalizeTaskDates(task).due);
-          const limit = new Date(TODAY);
-          limit.setDate(limit.getDate() + 7);
-          return due >= new Date(TODAY) && due <= limit && task.status !== "done";
-        }).length
-      };
-      const statusItems = [
-        { label: "待开始", value: metrics.todo, color: "#ffb100" },
-        { label: "进行中", value: metrics.doing, color: "#4567f7" },
-        { label: "已延期", value: metrics.delayed, color: "#ef5b5b" },
-        { label: "已完成", value: metrics.done, color: "#1fa97c" }
-      ];
-      const memberItems = getManagerMemberItems();
-      const trendItems = Array.from({ length: 7 }, (_, index) => {
-        const date = getDateOffset(index - 6);
-        return {
-          label: date.slice(5),
-          value: visibleTasks.filter((task) => (task.createdAt || task.updatedAt || task.start || task.due || TODAY) <= date).length
-        };
-      });
-      const workloadDone = metrics.total ? Math.round(metrics.done / metrics.total * 100) : 0;
-
-      if (state.managerTab === "statistics") {
-        taskManagerContent.innerHTML = `
-          <div class="chart-grid">
-            <article class="manager-card"><h3>任务进度分析</h3>${renderBarChart(statusItems)}</article>
-            <article class="manager-card"><h3>任务完成趋势</h3>${renderTrendLine(trendItems)}</article>
-            <article class="manager-card"><h3>任务状态分布</h3>${renderDonut(statusItems)}</article>
-            <article class="manager-card"><h3>任务成员分布</h3>${memberItems.length ? renderDonut(memberItems.map((item) => ({ ...item, color: item.color || "#31a8f0" }))) : `<div class="empty-chart">暂无成员数据</div>`}</article>
-          </div>
-        `;
-        return;
-      }
-
-      taskManagerContent.innerHTML = `
-        <div class="manager-layout">
-          <div class="manager-grid">
-            <article class="manager-card">
-              <h3>任务概览</h3>
-              <div class="summary-metrics">
-                <div class="summary-metric"><span>任务数</span><strong>${metrics.total}</strong></div>
-                <div class="summary-metric"><span>已完成</span><strong>${metrics.done}</strong></div>
-                <div class="summary-metric"><span>进行中</span><strong>${metrics.doing}</strong></div>
-                <div class="summary-metric"><span>已延期</span><strong>${metrics.delayed}</strong></div>
-              </div>
-              ${renderMiniBars(statusItems)}
-            </article>
-            <article class="manager-card">
-              <h3>任务管理</h3>
-              <div class="manager-list">
-                <div class="manager-list-item"><strong>当前账号</strong><span>${cloudUser ? cloudUser.email : "未登录"}</span></div>
-                <div class="manager-list-item"><strong>当前成员</strong><span>${selectedMember ? selectedMember.name : "全部成员"}</span></div>
-                <div class="manager-list-item"><strong>平均进度</strong><span>${metrics.avgProgress}%</span></div>
-                <div class="manager-list-item"><strong>今日到期</strong><span>${metrics.dueToday}</span></div>
-              </div>
-            </article>
-            <article class="manager-card">
-              <h3>工时概览</h3>
-              <div class="summary-metrics">
-                <div class="summary-metric"><span>总工时</span><strong>${metrics.total * 2}</strong></div>
-                <div class="summary-metric"><span>人均任务</span><strong>${state.members.length ? Math.round(metrics.total / state.members.length) : 0}</strong></div>
-                <div class="summary-metric"><span>已报工</span><strong>${metrics.done * 2}</strong></div>
-                <div class="summary-metric"><span>待报工</span><strong>${metrics.total * 2 - metrics.done * 2}</strong></div>
-              </div>
-            </article>
-            <article class="manager-card">
-              <h3>成员统计</h3>
-              ${memberItems.length ? renderMiniBars(memberItems) : `<div class="empty-chart">暂无成员数据</div>`}
-            </article>
-            <article class="manager-card">
-              <h3>忙闲分析</h3>
-              ${renderDonut([
-                { label: "已完成任务占比", value: workloadDone, color: "#35aaf2" },
-                { label: "未完成任务占比", value: Math.max(0, 100 - workloadDone), color: "#5a55d6" }
-              ])}
-            </article>
-            <article class="manager-card">
-              <h3>成员负荷</h3>
-              ${memberItems.length ? renderBarChart(memberItems) : `<div class="empty-chart">暂无成员数据</div>`}
-            </article>
-            <article class="manager-card">
-              <h3>任务趋势</h3>
-              ${renderTrendLine(trendItems)}
-            </article>
-            <article class="manager-card">
-              <h3>时间分析</h3>
-              ${renderDonut([
-                { label: "今日到期", value: metrics.dueToday, color: "#4567f7" },
-                { label: "三天内到期", value: metrics.dueThreeDays, color: "#1fa97c" },
-                { label: "七天内到期", value: metrics.dueSevenDays, color: "#ff9d2f" },
-                { label: "已延期", value: metrics.delayed, color: "#ef5b5b" }
-              ])}
-            </article>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderTaskManager() {
-      if (!taskManagerContent) return;
-      document.querySelectorAll("[data-manager-tab]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.managerTab === state.managerTab);
-      });
-
-      const visibleTasks = getManagerVisibleTasks();
-      const selectedMember = state.activeMemberFilter === "all" ? null : getMemberById(state.activeMemberFilter);
-      const metrics = {
-        total: visibleTasks.length,
-        done: visibleTasks.filter((task) => task.status === "done").length,
-        doing: visibleTasks.filter((task) => task.status === "doing").length,
-        todo: visibleTasks.filter((task) => task.status === "todo").length,
-        delayed: visibleTasks.filter((task) => task.status === "delayed" || new Date(normalizeTaskDates(task).due) < new Date(TODAY)).length,
-        avgProgress: visibleTasks.length ? Math.round(visibleTasks.reduce((sum, task) => sum + Number(task.progress || 0), 0) / visibleTasks.length) : 0,
-        dueToday: visibleTasks.filter((task) => normalizeTaskDates(task).due === TODAY && task.status !== "done").length,
-        dueThreeDays: visibleTasks.filter((task) => {
-          const due = new Date(normalizeTaskDates(task).due);
-          const limit = new Date(TODAY);
-          limit.setDate(limit.getDate() + 3);
-          return due >= new Date(TODAY) && due <= limit && task.status !== "done";
-        }).length,
-        dueSevenDays: visibleTasks.filter((task) => {
-          const due = new Date(normalizeTaskDates(task).due);
-          const limit = new Date(TODAY);
-          limit.setDate(limit.getDate() + 7);
-          return due >= new Date(TODAY) && due <= limit && task.status !== "done";
-        }).length
-      };
-      const statusItems = [
-        { label: "待开始", value: metrics.todo, color: "#31a8f0" },
-        { label: "进行中", value: metrics.doing, color: "#5bd45b" },
-        { label: "已延期", value: metrics.delayed, color: "#ff7a1a" },
-        { label: "已完成", value: metrics.done, color: "#5a55d6" }
-      ];
-      const memberItems = getManagerMemberItems();
-      const trendItems = Array.from({ length: 7 }, (_, index) => {
-        const date = getDateOffset(index - 6);
-        return {
-          label: date.slice(5),
-          value: visibleTasks.filter((task) => (task.completedAt || task.updatedAt || task.start || task.due || TODAY) <= date).length
-        };
-      });
-      const workloadDone = metrics.total ? Math.round(metrics.done / metrics.total * 100) : 0;
-      const workhourItems = [
-        { label: "工时总数", value: metrics.total * 2, color: "#31a8f0" },
-        { label: "人均任务工时", value: state.members.length ? Math.round(metrics.total * 2 / state.members.length) : 0, color: "#5bd45b" },
-        { label: "已报工任务时长", value: metrics.done * 2, color: "#ef5b5b" },
-        { label: "未报工任务时长", value: Math.max(0, metrics.total * 2 - metrics.done * 2), color: "#ef5b5b" }
-      ];
-      const timeItems = [
-        { label: "今日到期", value: metrics.dueToday, color: "#31a8f0" },
-        { label: "三天内到期", value: metrics.dueThreeDays, color: "#5bd45b" },
-        { label: "七天内到期", value: metrics.dueSevenDays, color: "#d65cff" },
-        { label: "已延期", value: metrics.delayed, color: "#ef5b5b" }
-      ];
-
-      if (state.managerTab === "statistics") {
-        const memberProgressItems = memberItems.map((item) => ({
-          ...item,
-          value: Math.round((getTasksByMember(state.members.find((member) => member.name === item.label)?.id || "").reduce((sum, task) => sum + Number(task.progress || 0), 0) || 0) / Math.max(1, item.value)),
-          color: "#31a8f0"
-        }));
-        taskManagerContent.innerHTML = `
-          <div class="chart-grid">
-            <article class="manager-card chart-card"><h3>任务进度分析</h3>${renderAxisBars(memberProgressItems)}</article>
-            <article class="manager-card chart-card"><h3>任务完成趋势</h3>${renderTrendLine(trendItems)}</article>
-            <article class="manager-card chart-card"><h3>任务状态分布</h3>${renderDonut(statusItems)}</article>
-            <article class="manager-card chart-card"><h3>任务成员分布</h3>${memberItems.length ? renderDonut(memberItems.map((item) => ({ ...item, color: item.color || "#31a8f0" }))) : `<div class="empty-chart">暂无成员数据</div>`}</article>
-          </div>
-        `;
-        return;
-      }
-
-      taskManagerContent.innerHTML = `
-        <div class="manager-layout">
-          <div class="manager-grid">
-            <article class="manager-card">
-              <h3>任务概览</h3>
-              ${renderMetricBoard([
-                { label: "总任务", value: metrics.total, color: "#31a8f0" },
-                { label: "未完成", value: metrics.todo + metrics.doing + metrics.delayed, color: "#5bd45b" },
-                { label: "待办", value: metrics.todo, color: "#5a55d6" },
-                { label: "已延期", value: metrics.delayed, color: "#ff7a1a" },
-                { label: "已完成", value: metrics.done, color: "#5a55d6" },
-                { label: "已归档", value: visibleTasks.filter((task) => task.archived).length, color: "#5bd45b" },
-                { label: "进行中", value: metrics.doing, color: "#ef5b5b" },
-                { label: "即将到期", value: metrics.dueThreeDays, color: "#ef5b5b" }
-              ])}
-            </article>
-            <article class="manager-card">
-              <h3>工时概览</h3>
-              ${renderMetricBoard(workhourItems)}
-            </article>
-            <article class="manager-card chart-card">
-              <h3>忙闲分析</h3>
-              ${renderDonut([
-                { label: "已完成任务占比", value: workloadDone, color: "#5a55d6" },
-                { label: "未完成任务占比", value: Math.max(0, 100 - workloadDone), color: "#eef2ff" }
-              ])}
-            </article>
-            <article class="manager-card chart-card">
-              <h3>成员负荷</h3>
-              ${memberItems.length ? renderAxisBars(memberItems) : `<div class="empty-chart">暂无成员数据</div>`}
-            </article>
-            <article class="manager-card chart-card">
-              <h3>任务趋势</h3>
-              ${renderTrendLine(trendItems)}
-            </article>
-            <article class="manager-card chart-card">
-              <h3>时间分析</h3>
-              ${renderDonut(timeItems)}
-            </article>
-            <article class="manager-card">
-              <h3>成员统计</h3>
-              <div class="manager-list">
-                <div class="manager-list-item"><strong>当前范围</strong><span>${selectedMember ? selectedMember.name : "全部成员"}</span></div>
-                <div class="manager-list-item"><strong>成员数量</strong><span>${state.activeMemberFilter === "all" ? state.members.length : memberItems.length}</span></div>
-                <div class="manager-list-item"><strong>任务数量</strong><span>${metrics.total}</span></div>
-                <div class="manager-list-item"><strong>平均进度</strong><span>${metrics.avgProgress}%</span></div>
-              </div>
-            </article>
-          </div>
-        </div>
-      `;
-    }
 
     function getFilteredMemberItems(tasks) {
       const counts = new Map();
@@ -8013,6 +7800,29 @@
         saveState();
         refreshTaskArea();
       });
+      employeeFilter.addEventListener("change", () => {
+        state.activeMemberFilter = employeeFilter.value;
+        saveState();
+        refreshTaskArea();
+      });
+      startDateFilter.addEventListener("change", () => {
+        state.startDateFilter = startDateFilter.value;
+        if (state.startDateFilter !== "custom") {
+          state.customStartDate = "";
+          state.customEndDate = "";
+        }
+        saveState();
+        refreshTaskArea();
+      });
+      [customStartDate, customEndDate].forEach((input) => {
+        input.addEventListener("change", () => {
+          state.startDateFilter = "custom";
+          state.customStartDate = customStartDate.value;
+          state.customEndDate = customEndDate.value;
+          saveState();
+          refreshTaskArea();
+        });
+      });
       quickFilterRow.querySelectorAll("[data-due-filter]").forEach((chip) => {
         chip.addEventListener("click", () => {
           state.dueFilter = state.dueFilter === chip.dataset.dueFilter ? "all" : chip.dataset.dueFilter;
@@ -8209,7 +8019,7 @@
         html += '<span style="width:8px;height:8px;border-radius:50%;background:' + color + ';margin-top:6px;flex-shrink:0;"></span>';
         html += '<div style="flex:1;min-width:0;">';
         html += '<div style="font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(ev.title) + '</div>';
-        html += '<div style="font-size:11px;color:#999;">' + (isToday ? "今天" : ev.date) + (ev.startTime ? " " + ev.startTime : "") + '</div>';
+        html += '<div style="font-size:12px;color:#4b5563;">' + (isToday ? "今天" : ev.date) + (ev.startTime ? " " + ev.startTime : "") + '</div>';
         html += '</div></div>';
       });
       el.innerHTML = html;
@@ -8256,9 +8066,11 @@
     reorganizeDashboard();
     bindEvents();
     syncHeaderHeight();
+    const dockPrefs = readDockPrefs();
     if (isWideDock()) {
-      togglePanel(true);
-      setDockMode("reminders");
+      const shouldOpen = dockPrefs.open !== false;
+      togglePanel(shouldOpen);
+      setDockMode(dockPrefs.tab || "reminders");
     } else {
       togglePanel(false);
     }

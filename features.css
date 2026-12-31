@@ -376,6 +376,11 @@
   line-height: 1.45;
 }
 
+.reminder-item.is-active {
+  background: #eef2ff;
+  color: #1e3a8a;
+}
+
 .reminder-group {
   margin: 10px 0;
 }

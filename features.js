@@ -73,6 +73,12 @@
     detailTaskId = task.id;
     state.selectedTaskId = task.id;
     state.selectedMemberId = task.memberId;
+    document.querySelectorAll("#taskTableWrap tbody tr").forEach((row) => {
+      row.classList.toggle("selected-row", row.dataset.taskId === task.id);
+    });
+    document.querySelectorAll(".reminder-item").forEach((item) => {
+      item.classList.toggle("is-active", item.dataset.taskId === task.id);
+    });
     const drawer = ensureDetailDrawer();
     const waiting = api.isTaskWaiting(task);
     const checklist = task.checklist.map((item) => `
@@ -421,11 +427,18 @@
     document.getElementById("batchDueButton").onclick = batchReschedule;
   }
 
+  let moreToolsOpen = false;
+  let columnToggleOpen = false;
+
   function renderTaskTools() {
     const tools = document.getElementById("taskTools");
     if (!tools) return;
+    const currentMore = tools.querySelector(".more-tools");
+    const currentCols = tools.querySelector(".column-toggle");
+    if (currentMore) moreToolsOpen = currentMore.open;
+    if (currentCols) columnToggleOpen = currentCols.open;
     tools.innerHTML = `
-      <details class="more-tools">
+      <details class="more-tools"${moreToolsOpen ? " open" : ""}>
         <summary>更多</summary>
         <div class="more-tools-body">
           <label>排序
@@ -446,7 +459,7 @@
           </label>
           <button class="ghost-button compact-button" type="button" id="saveFilterButton">保存当前筛选</button>
           <button class="ghost-button compact-button" type="button" id="toggleArchivedButton">${state.showArchived ? "隐藏已归档" : "显示已归档"}</button>
-          <details class="column-toggle"><summary>列显示</summary>
+          <details class="column-toggle"${columnToggleOpen ? " open" : ""}><summary>列显示</summary>
             <label><input type="checkbox" data-col="priority" ${columnVisible("priority") ? "checked" : ""}> 优先级</label>
             <label><input type="checkbox" data-col="start" ${columnVisible("start") ? "checked" : ""}> 开始</label>
             <label><input type="checkbox" data-col="completedAt" ${columnVisible("completedAt") ? "checked" : ""}> 完成日期</label>
@@ -491,22 +504,38 @@
   }
 
   function bindBatchChecks() {
-    document.querySelectorAll("#taskTableWrap tbody tr").forEach((row) => {
-      const firstCell = row.querySelector("td");
-      if (!firstCell || firstCell.querySelector(".batch-check") || !row.dataset.taskId) return;
-      const check = document.createElement("input");
-      check.className = "batch-check";
-      check.type = "checkbox";
-      check.dataset.batchId = row.dataset.taskId;
-      check.checked = selectedTaskIds.has(row.dataset.taskId);
+    const checks = Array.from(document.querySelectorAll("#taskTableWrap .batch-check"));
+    checks.forEach((check) => {
+      check.checked = selectedTaskIds.has(check.dataset.batchId);
       check.addEventListener("click", (event) => event.stopPropagation());
       check.addEventListener("change", () => {
-        if (check.checked) selectedTaskIds.add(row.dataset.taskId);
-        else selectedTaskIds.delete(row.dataset.taskId);
+        if (check.checked) selectedTaskIds.add(check.dataset.batchId);
+        else selectedTaskIds.delete(check.dataset.batchId);
+        syncSelectAllState();
         renderBatchBar();
       });
-      firstCell.insertBefore(check, firstCell.firstChild);
     });
+    const selectAll = document.getElementById("selectAllTasks");
+    if (selectAll) {
+      selectAll.addEventListener("click", (event) => event.stopPropagation());
+      selectAll.addEventListener("change", () => {
+        checks.forEach((check) => {
+          check.checked = selectAll.checked;
+          if (selectAll.checked) selectedTaskIds.add(check.dataset.batchId);
+          else selectedTaskIds.delete(check.dataset.batchId);
+        });
+        renderBatchBar();
+      });
+    }
+    syncSelectAllState();
+  }
+
+  function syncSelectAllState() {
+    const selectAll = document.getElementById("selectAllTasks");
+    const checks = Array.from(document.querySelectorAll("#taskTableWrap .batch-check"));
+    if (!selectAll) return;
+    selectAll.checked = checks.length > 0 && checks.every((check) => check.checked);
+    selectAll.indeterminate = checks.some((check) => check.checked) && !selectAll.checked;
   }
 
   function saveCurrentFilter() {
@@ -949,7 +978,7 @@
   }
 
   function applyColumnVisibility() {
-    const map = { priority: 3, start: 4, completedAt: 6, progress: 7 };
+    const map = { priority: 4, start: 5, completedAt: 7, progress: 8 };
     Object.entries(map).forEach(([name, index]) => {
       document.querySelectorAll(`#taskTableWrap th:nth-child(${index}), #taskTableWrap td:nth-child(${index})`).forEach((cell) => {
         cell.style.display = columnVisible(name) ? "" : "none";
@@ -975,7 +1004,7 @@
     tbody.innerHTML = "";
     groups.forEach((groupRows, key) => {
       const header = document.createElement("tr");
-      header.innerHTML = `<td colspan="9" style="background:#f8fafc;font-weight:700;">${api.escapeHtml(key)} · ${groupRows.length}</td>`;
+      header.innerHTML = `<td colspan="10" style="background:#f8fafc;font-weight:700;">${api.escapeHtml(key)} · ${groupRows.length}</td>`;
       tbody.appendChild(header);
       groupRows.forEach((row) => tbody.appendChild(row));
     });
@@ -1441,8 +1470,9 @@
   window.showEventDetail = window.showEventDetail;
   ensurePanels();
   bindChrome();
-  if (window.DWMDock && window.DWMDock.isWide()) {
-    window.DWMDock.open("reminders");
+  const shell = document.getElementById("shell");
+  if (window.DWMDock && shell && !shell.classList.contains("panel-collapsed")) {
+    window.DWMDock.setMode(shell.dataset.dockMode || "reminders");
   }
   afterRender();
 })();
