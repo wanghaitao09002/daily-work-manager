@@ -17,8 +17,8 @@
 
 .work-tab.active {
   color: #fff;
-  background: #2f54d8;
-  border-color: #2f54d8;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .work-pane[hidden] {
@@ -66,8 +66,8 @@
 
 .task-view-bar .filter-chip.active {
   color: #fff;
-  background: #2f54d8;
-  border-color: #2f54d8;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .date-cn-hint {
@@ -283,7 +283,7 @@
 }
 
 .gantt-today-label {
-  color: #d14343;
+  color: var(--danger);
   font-weight: 700;
 }
 
@@ -306,18 +306,18 @@
   top: 0;
   height: 18px;
   border-radius: 999px;
-  background: #2f54d8;
+  background: var(--primary);
 }
 
-.gantt-bar.is-delayed { background: #d14343; }
-.gantt-bar.is-done { background: #0f8a62; }
+.gantt-bar.is-delayed { background: var(--danger); }
+.gantt-bar.is-done { background: var(--success); }
 
 .gantt-today {
   position: absolute;
   top: -4px;
   bottom: -4px;
   width: 2px;
-  background: #d14343;
+  background: var(--danger);
   z-index: 1;
 }
 
@@ -433,10 +433,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.reminder-stat.is-delayed { background: #fdecec; color: #b42318; }
-.reminder-stat.is-today { background: #fff4e5; color: #b45309; }
-.reminder-stat.is-risk { background: #fce7f3; color: #9d174d; }
-.reminder-stat.is-event { background: #e8edff; color: #1d4ed8; }
+.reminder-stat.is-delayed { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-line); }
+.reminder-stat.is-today { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-line); }
+.reminder-stat.is-risk { background: var(--risk-soft); color: var(--risk); border-color: var(--risk-line); }
+.reminder-stat.is-event { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
 
 .reminder-stat.active {
   border-color: currentColor;
@@ -449,7 +449,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f54d8;
+  color: var(--primary);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -488,14 +488,14 @@
 }
 
 .reminder-group.is-delayed .reminder-group-dot,
-.reminder-group.is-delayed .reminder-group-head { box-shadow: inset 3px 0 0 #d14343; }
-.reminder-group.is-delayed .reminder-group-dot { background: #d14343; }
-.reminder-group.is-today .reminder-group-head { box-shadow: inset 3px 0 0 #c56a00; }
-.reminder-group.is-today .reminder-group-dot { background: #c56a00; }
-.reminder-group.is-risk .reminder-group-head { box-shadow: inset 3px 0 0 #be185d; }
-.reminder-group.is-risk .reminder-group-dot { background: #be185d; }
-.reminder-group.is-event .reminder-group-head { box-shadow: inset 3px 0 0 #2f54d8; }
-.reminder-group.is-event .reminder-group-dot { background: #2f54d8; }
+.reminder-group.is-delayed .reminder-group-head { box-shadow: inset 3px 0 0 var(--danger); }
+.reminder-group.is-delayed .reminder-group-dot { background: var(--danger); }
+.reminder-group.is-today .reminder-group-head { box-shadow: inset 3px 0 0 var(--warning); }
+.reminder-group.is-today .reminder-group-dot { background: var(--warning); }
+.reminder-group.is-risk .reminder-group-head { box-shadow: inset 3px 0 0 var(--risk); }
+.reminder-group.is-risk .reminder-group-dot { background: var(--risk); }
+.reminder-group.is-event .reminder-group-head { box-shadow: inset 3px 0 0 var(--primary); }
+.reminder-group.is-event .reminder-group-dot { background: var(--primary); }
 .reminder-group.is-member .reminder-group-head { box-shadow: inset 3px 0 0 #64748b; }
 .reminder-group.is-member .reminder-group-dot { background: #64748b; }
 
@@ -547,10 +547,10 @@
   border-left: 4px solid #94a3b8;
 }
 
-.reminder-card.is-delayed .reminder-card-body { border-left-color: #d14343; }
-.reminder-card.is-today .reminder-card-body { border-left-color: #c56a00; }
-.reminder-card.is-risk .reminder-card-body { border-left-color: #be185d; }
-.reminder-card.is-event .reminder-card-body { border-left-color: #2f54d8; }
+.reminder-card.is-delayed .reminder-card-body { border-left-color: var(--danger); }
+.reminder-card.is-today .reminder-card-body { border-left-color: var(--warning); }
+.reminder-card.is-risk .reminder-card-body { border-left-color: var(--risk); }
+.reminder-card.is-event .reminder-card-body { border-left-color: var(--primary); }
 
 .reminder-card:hover,
 .reminder-item.is-active {
@@ -597,10 +597,10 @@
   white-space: nowrap;
 }
 
-.reminder-badge.is-delayed { color: #b42318; background: #fdecec; }
-.reminder-badge.is-today { color: #b45309; background: #fff4e5; }
-.reminder-badge.is-risk { color: #9d174d; background: #fce7f3; }
-.reminder-badge.is-event { color: #1d4ed8; background: #e8edff; }
+.reminder-badge.is-delayed { color: var(--danger-text); background: var(--danger-soft); }
+.reminder-badge.is-today { color: var(--warning-text); background: var(--warning-soft); }
+.reminder-badge.is-risk { color: var(--risk); background: var(--risk-soft); }
+.reminder-badge.is-event { color: var(--primary); background: var(--primary-soft); }
 .reminder-badge.is-wait { color: #475569; background: #f1f5f9; }
 
 .reminder-card-meta {
@@ -644,7 +644,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f54d8;
+  color: var(--primary);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
