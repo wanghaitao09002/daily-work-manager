@@ -5,11 +5,13 @@
 }
 
 .work-tab {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #fff;
   color: #334155;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -70,7 +72,7 @@
 
 .date-cn-hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .task-title-button {
@@ -172,7 +174,7 @@
 
 .detail-section h4 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .chip-row,
@@ -184,12 +186,12 @@
   gap: 8px;
   align-items: flex-start;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .kanban-board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   overflow-x: auto;
 }
@@ -204,11 +206,11 @@
 
 .kanban-col h4 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .kanban-card {
-  padding: 10px;
+  padding: 12px;
   margin-bottom: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -219,12 +221,13 @@
 .kanban-card strong {
   display: block;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .kanban-card span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .kanban-meta {
@@ -243,11 +246,11 @@
 
 .gantt-row {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 8px;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 12px;
   align-items: center;
-  min-height: 42px;
-  padding: 4px 8px;
+  min-height: 48px;
+  padding: 6px 10px;
   border-bottom: 1px solid #eef2f6;
 }
 
@@ -261,7 +264,7 @@
 .gantt-label span {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gantt-scale {
@@ -274,7 +277,7 @@
   position: absolute;
   top: 4px;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 12px;
   color: #64748b;
   white-space: nowrap;
 }
@@ -288,7 +291,7 @@
   padding: 8px;
   background: #f8fafc;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .gantt-track {
@@ -350,7 +353,27 @@
 .day-agenda-item span {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+}
+
+.search-panel input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.reminder-panel h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.reminder-item,
+.search-hit {
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .reminder-group {
@@ -365,7 +388,7 @@
 .stat-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .stat-table th,

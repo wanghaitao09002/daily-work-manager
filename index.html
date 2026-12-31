@@ -2200,6 +2200,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .shell,
@@ -2620,6 +2621,556 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ===== 宽屏铺满 + 右侧常驻栏 + 可读性 ===== */
+    :root {
+      --page-gutter: 20px;
+      --dock-width: 400px;
+      --dock-gap: 16px;
+    }
+
+    html, body {
+      max-width: 100%;
+    }
+
+    body {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .app-header {
+      padding: 12px var(--page-gutter);
+      gap: 12px;
+      z-index: 60;
+    }
+
+    .app-brand strong {
+      font-size: 18px;
+    }
+
+    .app-brand span,
+    .section-note,
+    .table-caption,
+    .edit-hint {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .app-header .nav-tab {
+      padding: 9px 16px;
+      font-size: 15px;
+    }
+
+    .compact-button,
+    .app-header-actions .compact-button {
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+
+    .shell,
+    .shell.panel-collapsed {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--dock-width);
+      gap: var(--dock-gap);
+      align-items: stretch;
+      min-height: calc(100vh - 65px);
+      padding: 0 var(--page-gutter) 20px;
+    }
+
+    .shell.panel-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .main-column {
+      min-width: 0;
+    }
+
+    .workspace,
+    .events-view {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 16px 0 28px;
+    }
+
+    .workspace[hidden] {
+      display: none !important;
+    }
+
+    .overview-strip {
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .overview-card {
+      padding: 16px 18px;
+    }
+
+    .overview-card span {
+      font-size: 14px;
+    }
+
+    .overview-card strong {
+      margin-top: 8px;
+      font-size: 32px;
+    }
+
+    .follow-board {
+      gap: 14px;
+    }
+
+    .follow-card {
+      padding: 16px 18px;
+    }
+
+    .follow-card h3 {
+      font-size: 16px;
+    }
+
+    .follow-item {
+      padding: 10px 0;
+    }
+
+    .follow-item strong {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .follow-item span {
+      font-size: 13px;
+    }
+
+    .work-tab {
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .section-header h2,
+    .panel h3,
+    .manager-title h2 {
+      font-size: 20px;
+    }
+
+    .filter-chip,
+    .employee-filter,
+    .start-filter,
+    .board-column-control {
+      font-size: 14px;
+    }
+
+    .filter-chip {
+      padding: 8px 14px;
+    }
+
+    .employee-filter-select,
+    .board-column-select,
+    .task-search-input,
+    .date-filter-input {
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .task-panel,
+    .manager-panel {
+      padding: 18px 20px 20px;
+    }
+
+    .task-table {
+      min-width: 1120px;
+      font-size: 14px;
+    }
+
+    .task-table th,
+    .task-table td {
+      padding: 12px 10px;
+    }
+
+    .task-table th {
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .task-table th:nth-child(1),
+    .task-table td:nth-child(1) { width: 128px; }
+    .task-table th:nth-child(2),
+    .task-table td:nth-child(2) { width: auto; min-width: 240px; }
+    .task-table th:nth-child(3),
+    .task-table td:nth-child(3) { width: 100px; }
+    .task-table th:nth-child(4),
+    .task-table td:nth-child(4),
+    .task-table th:nth-child(5),
+    .task-table td:nth-child(5),
+    .task-table th:nth-child(6),
+    .task-table td:nth-child(6) { width: 122px; }
+    .task-table th:nth-child(7),
+    .task-table td:nth-child(7) { width: 168px; }
+    .task-table th:nth-child(8),
+    .task-table td:nth-child(8) { width: 118px; }
+    .task-table th:nth-child(9),
+    .task-table td:nth-child(9) { width: 138px; }
+
+    .task-table td:nth-child(4),
+    .task-table td:nth-child(5),
+    .task-table td:nth-child(6),
+    .task-table .editable-date,
+    .task-table .date-edit-button {
+      white-space: nowrap;
+    }
+
+    .task-title-button {
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: normal;
+    }
+
+    .table-task-select,
+    .mini-task-select,
+    .status-pill,
+    .priority-pill {
+      font-size: 13px;
+    }
+
+    .table-task-select {
+      min-width: 84px;
+      padding: 6px 8px;
+    }
+
+    .row-action,
+    .check-task-button {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .table-progress strong {
+      font-size: 13px;
+      min-width: 38px;
+    }
+
+    .member-grid.is-auto {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    }
+
+    .member-card {
+      padding: 16px;
+    }
+
+    .member-name {
+      font-size: 17px;
+    }
+
+    .member-highlight,
+    .member-progress,
+    .member-task-title,
+    .member-task-add {
+      font-size: 14px;
+    }
+
+    .member-meta-row,
+    .member-load-row {
+      font-size: 13px;
+    }
+
+    .manager-card h3 {
+      font-size: 16px;
+    }
+
+    .summary-metric strong {
+      font-size: 26px;
+    }
+
+    .summary-metric span,
+    .metric-cell span,
+    .manager-list-item,
+    .manager-list-item span,
+    .stat-table,
+    .donut-label-list,
+    .chart-legend,
+    .workload-list span,
+    .workload-list strong {
+      font-size: 14px;
+    }
+
+    .metric-cell strong {
+      font-size: 16px;
+    }
+
+    .manager-tab {
+      font-size: 14px;
+    }
+
+    .events-toolbar label,
+    .events-toolbar select,
+    .events-toolbar input[type="text"],
+    .events-toolbar input[type="date"],
+    .view-toggle button,
+    .calendar-weekdays span,
+    .calendar-day-num,
+    .event-list-title,
+    .event-list-date {
+      font-size: 14px;
+    }
+
+    .event-chip,
+    .event-more,
+    .event-list-meta,
+    .week-col-head .dow {
+      font-size: 12px;
+    }
+
+    .calendar-day {
+      min-height: 118px;
+    }
+
+    .side-dock {
+      position: sticky;
+      top: 73px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: calc(100vh - 85px);
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .shell.panel-collapsed .side-dock {
+      display: none;
+    }
+
+    .side-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .side-dock-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .side-dock-tab {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .side-dock-tab.active {
+      color: #fff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .side-dock-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .side-dock .side-panel,
+    .side-dock .search-panel,
+    .side-dock .reminder-panel,
+    .side-dock .detail-drawer {
+      position: static;
+      inset: auto;
+      top: auto;
+      right: auto;
+      z-index: auto;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      padding: 16px;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+      overflow: visible;
+      background: #fff;
+    }
+
+    .side-dock .side-panel,
+    .side-dock .search-panel,
+    .side-dock .reminder-panel,
+    .side-dock .detail-drawer {
+      display: none;
+    }
+
+    .shell[data-dock-mode="manage"] .side-dock .side-panel,
+    .shell[data-dock-mode="search"] .side-dock .search-panel,
+    .shell[data-dock-mode="reminders"] .side-dock .reminder-panel,
+    .shell[data-dock-mode="detail"] .side-dock .detail-drawer {
+      display: block;
+    }
+
+    .side-dock .search-panel[hidden],
+    .side-dock .reminder-panel[hidden],
+    .side-dock .detail-drawer[hidden] {
+      display: none;
+    }
+
+    .shell[data-dock-mode="search"] .side-dock .search-panel[hidden],
+    .shell[data-dock-mode="reminders"] .side-dock .reminder-panel[hidden],
+    .shell[data-dock-mode="detail"] .side-dock .detail-drawer[hidden] {
+      display: block;
+    }
+
+    .side-dock .reminder-panel h3,
+    .side-dock .search-panel input,
+    .side-dock .detail-drawer h2,
+    .side-panel h2 {
+      font-size: 18px;
+    }
+
+    .side-dock .reminder-item,
+    .side-dock .search-hit,
+    .side-dock .reminder-group,
+    .side-panel,
+    .side-panel .member-name,
+    .side-panel .detail-item strong {
+      font-size: 14px;
+    }
+
+    .side-panel .side-note,
+    .side-panel .panel-subtitle,
+    .side-panel .field label,
+    .side-panel .hint-text {
+      font-size: 13px;
+    }
+
+    .side-panel .field input,
+    .side-panel .field select,
+    .side-panel .field textarea,
+    .side-panel .primary-button,
+    .side-panel .danger-button,
+    .side-panel .ghost-button,
+    .side-panel .action-button {
+      font-size: 14px;
+    }
+
+    .shell.panel-collapsed ~ .side-panel,
+    body.events-open .side-panel {
+      transform: none;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 1599px) {
+      :root {
+        --page-gutter: 16px;
+        --dock-width: 340px;
+        --dock-gap: 12px;
+      }
+
+      .task-table {
+        min-width: 980px;
+      }
+
+      .task-table th,
+      .task-table td {
+        padding: 10px 8px;
+      }
+
+      .task-table th:nth-child(1),
+      .task-table td:nth-child(1) { width: 108px; }
+      .task-table th:nth-child(2),
+      .task-table td:nth-child(2) { min-width: 200px; }
+      .task-table th:nth-child(3),
+      .task-table td:nth-child(3) { width: 84px; }
+      .task-table th:nth-child(4),
+      .task-table td:nth-child(4),
+      .task-table th:nth-child(5),
+      .task-table td:nth-child(5),
+      .task-table th:nth-child(6),
+      .task-table td:nth-child(6) { width: 108px; }
+      .task-table th:nth-child(7),
+      .task-table td:nth-child(7) { width: 128px; }
+      .task-table th:nth-child(8),
+      .task-table td:nth-child(8) { width: 100px; }
+      .task-table th:nth-child(9),
+      .task-table td:nth-child(9) { width: 118px; }
+    }
+
+    @media (max-width: 1359px) {
+      .shell,
+      .shell.panel-collapsed {
+        display: block;
+        padding: 0;
+        gap: 0;
+      }
+
+      .workspace,
+      .events-view {
+        padding: 16px 16px 32px;
+      }
+
+      .app-header {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .side-dock {
+        position: fixed;
+        top: var(--app-header-height, 72px);
+        right: 0;
+        z-index: 46;
+        width: min(420px, 100vw);
+        height: calc(100vh - var(--app-header-height, 72px));
+        margin: 0;
+        border-radius: 0;
+      }
+
+      .panel-backdrop {
+        top: var(--app-header-height, 72px);
+      }
+
+      .shell.panel-collapsed .side-dock {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .workspace,
+      .events-view,
+      .app-header {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .overview-card strong {
+        font-size: 28px;
+      }
+
+      .app-header-actions {
+        width: 100%;
+      }
+
+      .app-header-actions .compact-button {
+        padding: 7px 10px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .member-grid,
+      .member-grid.is-auto {
+        grid-template-columns: 1fr;
+      }
+
+      .side-dock {
+        width: 100vw;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2641,9 +3192,11 @@
       <button class="ghost-button compact-button" id="globalSearchButton" type="button">搜索</button>
       <button class="ghost-button compact-button" id="reminderCenterButton" type="button">提醒</button>
       <button class="ghost-button compact-button" id="openPanelButton" type="button">管理</button>
+      <button class="ghost-button compact-button" id="expandDockButton" type="button" hidden>展开侧栏</button>
     </div>
   </header>
-  <div class="shell panel-collapsed" id="shell">
+  <div class="shell" id="shell" data-dock-mode="reminders">
+    <div class="main-column">
     <main class="workspace">
       <section class="overview-strip" id="overviewStrip" aria-label="团队进度总览"></section>
       <section class="follow-board" id="followBoard" aria-label="需要跟进的任务"></section>
@@ -2663,10 +3216,13 @@
         <label class="board-column-control" for="memberColumnSelect">
           每行
           <select class="board-column-select" id="memberColumnSelect">
+            <option value="auto">自动</option>
             <option value="1">1列</option>
             <option value="2">2列</option>
             <option value="3">3列</option>
             <option value="4">4列</option>
+            <option value="5">5列</option>
+            <option value="6">6列</option>
           </select>
         </label>
       </div>
@@ -2739,9 +3295,63 @@
       </section>
       </div>
     </main>
-  </div>
-
-  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+    <div class="events-view" id="eventsView">
+      <div class="events-toolbar">
+        <div class="view-toggle" id="eventViewToggle">
+          <button type="button" data-calview="month" class="active">月</button>
+          <button type="button" data-calview="week">周</button>
+          <button type="button" data-calview="list">列表</button>
+        </div>
+        <div class="calendar-nav" id="calNav">
+          <button type="button" id="calPrev" aria-label="上一页">‹</button>
+          <span class="current-label" id="calLabel"></span>
+          <button type="button" id="calNext" aria-label="下一页">›</button>
+          <button type="button" id="calToday" style="width:auto;padding:0 12px;border-radius:999px;font-size:12px;">今天</button>
+        </div>
+        <div class="toolbar-group">
+          <label>类型</label>
+          <select id="filterEventType">
+            <option value="all">全部</option>
+            <option value="meeting">会议</option>
+            <option value="visit">客户拜访</option>
+            <option value="deadline">截止节点</option>
+            <option value="review">评审</option>
+            <option value="training">培训</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label>员工</label>
+          <select id="filterEventMember"><option value="all">全部</option></select>
+        </div>
+        <div class="toolbar-group">
+          <input type="text" id="filterEventKeyword" placeholder="搜索标题/备注..." style="width:140px;">
+        </div>
+        <button class="primary-button" id="addEventButton" type="button" style="margin-left:auto;">+ 新建事件</button>
+      </div>
+      <div style="display:flex;gap:14px;padding:6px 4px;font-size:12px;color:#666;flex-wrap:wrap;" id="eventLegend">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4567f7;margin-right:4px;"></span>会议</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#1fa97c;margin-right:4px;"></span>客户拜访</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ef5b5b;margin-right:4px;"></span>截止节点</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ff9d2f;margin-right:4px;"></span>评审</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#8b5cf6;margin-right:4px;"></span>培训</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#6b758b;margin-right:4px;"></span>其他</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#0f766e;margin-right:4px;"></span>任务截止</span>
+      </div>
+      <div id="eventCalendarWrap"></div>
+    </div>
+    </div>
+    <aside class="side-dock" id="sideDock" aria-label="侧栏">
+      <div class="side-dock-head">
+        <div class="side-dock-tabs" role="tablist" aria-label="侧栏内容">
+          <button class="side-dock-tab active" type="button" data-dock-tab="reminders" role="tab">提醒</button>
+          <button class="side-dock-tab" type="button" data-dock-tab="search" role="tab">搜索</button>
+          <button class="side-dock-tab" type="button" data-dock-tab="manage" role="tab">管理</button>
+          <button class="side-dock-tab" type="button" data-dock-tab="detail" role="tab">详情</button>
+        </div>
+        <button class="ghost-button compact-button" id="collapseDockButton" type="button">收起</button>
+      </div>
+      <div class="side-dock-body" id="sideDockBody">
   <aside class="side-panel" id="sidePanel">
     <div class="side-top">
       <div>
@@ -2863,52 +3473,11 @@
       </div>
     </details>
   </aside>
-
-  <div class="events-view" id="eventsView">
-    <div class="events-toolbar">
-      <div class="view-toggle" id="eventViewToggle">
-        <button type="button" data-calview="month" class="active">月</button>
-        <button type="button" data-calview="week">周</button>
-        <button type="button" data-calview="list">列表</button>
       </div>
-      <div class="calendar-nav" id="calNav">
-        <button type="button" id="calPrev" aria-label="上一页">‹</button>
-        <span class="current-label" id="calLabel"></span>
-        <button type="button" id="calNext" aria-label="下一页">›</button>
-        <button type="button" id="calToday" style="width:auto;padding:0 12px;border-radius:999px;font-size:12px;">今天</button>
-      </div>
-      <div class="toolbar-group">
-        <label>类型</label>
-        <select id="filterEventType">
-          <option value="all">全部</option>
-          <option value="meeting">会议</option>
-          <option value="visit">客户拜访</option>
-          <option value="deadline">截止节点</option>
-          <option value="review">评审</option>
-          <option value="training">培训</option>
-          <option value="other">其他</option>
-        </select>
-      </div>
-      <div class="toolbar-group">
-        <label>员工</label>
-        <select id="filterEventMember"><option value="all">全部</option></select>
-      </div>
-      <div class="toolbar-group">
-        <input type="text" id="filterEventKeyword" placeholder="搜索标题/备注..." style="width:140px;">
-      </div>
-      <button class="primary-button" id="addEventButton" type="button" style="margin-left:auto;">+ 新建事件</button>
-    </div>
-    <div style="display:flex;gap:14px;padding:6px 4px;font-size:12px;color:#666;flex-wrap:wrap;" id="eventLegend">
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4567f7;margin-right:4px;"></span>会议</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#1fa97c;margin-right:4px;"></span>客户拜访</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ef5b5b;margin-right:4px;"></span>截止节点</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ff9d2f;margin-right:4px;"></span>评审</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#8b5cf6;margin-right:4px;"></span>培训</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#6b758b;margin-right:4px;"></span>其他</span>
-      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#0f766e;margin-right:4px;"></span>任务截止</span>
-    </div>
-    <div id="eventCalendarWrap"></div>
+    </aside>
   </div>
+
+  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
   <div class="modal-backdrop hidden" id="taskDialogBackdrop">
     <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="taskDialogTitle">
       <div class="task-dialog-head">
@@ -3265,7 +3834,7 @@
       customEndDate: "",
       taskSearch: "",
       dueFilter: "all",
-      memberColumns: "3",
+      memberColumns: "auto",
       selectedMemberId: null,
       selectedTaskId: null,
       reportTitle: "",
@@ -3320,6 +3889,7 @@
           customEndDate: typeof parsed.customEndDate === "string" ? parsed.customEndDate : "",
           taskSearch: typeof parsed.taskSearch === "string" ? parsed.taskSearch : "",
           dueFilter: ["all", "today", "overdue"].includes(parsed.dueFilter) ? parsed.dueFilter : "all",
+          memberColumns: ["auto", "1", "2", "3", "4", "5", "6"].includes(String(parsed.memberColumns)) ? String(parsed.memberColumns) : defaultState.memberColumns,
           reportTitle: typeof parsed.reportTitle === "string" ? parsed.reportTitle : "",
           reportText: typeof parsed.reportText === "string" ? parsed.reportText : "",
           managerTab: ["overview", "statistics"].includes(parsed.managerTab) ? parsed.managerTab : "overview",
@@ -3773,7 +4343,7 @@
       state.customEndDate = typeof data.customEndDate === "string" ? data.customEndDate : "";
       state.taskSearch = typeof data.taskSearch === "string" ? data.taskSearch : "";
       state.dueFilter = ["all", "today", "overdue"].includes(data.dueFilter) ? data.dueFilter : "all";
-      state.memberColumns = ["1", "2", "3", "4"].includes(String(data.memberColumns)) ? String(data.memberColumns) : "3";
+      state.memberColumns = ["auto", "1", "2", "3", "4", "5", "6"].includes(String(data.memberColumns)) ? String(data.memberColumns) : "auto";
       state.selectedMemberId = data.selectedMemberId || (Array.isArray(data.members) && data.members[0] && data.members[0].id) || null;
       state.selectedTaskId = data.selectedTaskId || null;
       state.reportTitle = typeof data.reportTitle === "string" ? data.reportTitle : "";
@@ -5000,10 +5570,10 @@
     }
 
     function renderMembers() {
-      const columns = ["1", "2", "3", "4"].includes(String(state.memberColumns)) ? String(state.memberColumns) : "3";
+      const columns = ["auto", "1", "2", "3", "4", "5", "6"].includes(String(state.memberColumns)) ? String(state.memberColumns) : "auto";
       state.memberColumns = columns;
       memberColumnSelect.value = columns;
-      memberSection.style.setProperty("--member-columns", columns);
+      memberSection.style.setProperty("--member-columns", columns === "auto" ? "3" : columns);
 
       if (!state.members.length) {
         memberSection.innerHTML = `
@@ -5042,7 +5612,7 @@
       }
 
       memberSection.innerHTML = `
-        <section class="member-grid">
+        <section class="member-grid${columns === "auto" ? " is-auto" : ""}">
           ${getActiveMembers().map((member, index) => {
             const allTasks = getTasksByMember(member.id);
             const tasks = allTasks.filter((task) => task.status !== "done");
@@ -6269,14 +6839,64 @@
       }, 300);
     }
 
+    function syncHeaderHeight() {
+      const header = document.querySelector(".app-header");
+      if (!header) return;
+      document.documentElement.style.setProperty("--app-header-height", header.offsetHeight + "px");
+    }
+
+    function isWideDock() {
+      return window.innerWidth >= 1360;
+    }
+
+    function syncDockChrome() {
+      const collapsed = shell.classList.contains("panel-collapsed");
+      const expandDockButton = document.getElementById("expandDockButton");
+      if (expandDockButton) expandDockButton.hidden = !collapsed;
+      if (panelBackdrop) {
+        panelBackdrop.hidden = collapsed || isWideDock();
+      }
+    }
+
+    function setDockMode(mode) {
+      const nextMode = ["reminders", "search", "manage", "detail"].includes(mode) ? mode : "reminders";
+      shell.dataset.dockMode = nextMode;
+      document.querySelectorAll("[data-dock-tab]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.dockTab === nextMode);
+      });
+      const reminderPanel = document.getElementById("reminderPanel");
+      const searchPanel = document.getElementById("globalSearchPanel");
+      const detailDrawer = document.getElementById("taskDetailDrawer");
+      if (reminderPanel) reminderPanel.hidden = nextMode !== "reminders";
+      if (searchPanel) searchPanel.hidden = nextMode !== "search";
+      if (detailDrawer) detailDrawer.hidden = nextMode !== "detail";
+      if (nextMode === "reminders" && window.DWMFeatures && window.DWMFeatures.renderReminderCenter) {
+        window.DWMFeatures.renderReminderCenter();
+      }
+      if (nextMode === "search") {
+        const input = document.getElementById("globalSearchInput");
+        if (input) input.focus();
+      }
+    }
+
     function togglePanel(forceOpen) {
       const shouldCollapse = typeof forceOpen === "boolean"
         ? !forceOpen
         : !shell.classList.contains("panel-collapsed");
       shell.classList.toggle("panel-collapsed", shouldCollapse);
-      if (panelBackdrop) {
-        panelBackdrop.hidden = shouldCollapse;
+      if (shouldCollapse) {
+        shell.dataset.userCollapsed = "1";
+        shell.dataset.overlayOpen = "0";
+      } else {
+        shell.dataset.userCollapsed = "";
+        if (!isWideDock()) shell.dataset.overlayOpen = "1";
       }
+      syncDockChrome();
+    }
+
+    function openDock(mode) {
+      togglePanel(true);
+      setDockMode(mode || shell.dataset.dockMode || "reminders");
     }
 
     function reorganizeDashboard() {
@@ -6994,19 +7614,19 @@
     function switchView(view) {
       state.currentView = view;
       saveState();
+      const workspaceEl = document.querySelector(".workspace");
       if (view === "events") {
         tabWork.classList.remove("active");
         tabEvents.classList.add("active");
-        shellEl.style.display = "none";
         document.body.classList.add("events-open");
-        togglePanel(false);
+        if (workspaceEl) workspaceEl.hidden = true;
         eventsView.classList.add("visible");
         renderEventsView();
       } else {
         tabEvents.classList.remove("active");
         tabWork.classList.add("active");
-        shellEl.style.display = "";
         document.body.classList.remove("events-open");
+        if (workspaceEl) workspaceEl.hidden = false;
         eventsView.classList.remove("visible");
       }
     }
@@ -7456,11 +8076,28 @@
       completeTaskButton.addEventListener("click", markTaskDone);
       deleteTaskButton.addEventListener("click", deleteCurrentTask);
       deleteMemberButton.addEventListener("click", deleteCurrentMember);
-      togglePanelButton.addEventListener("click", () => togglePanel(false));
-      openPanelButton.addEventListener("click", () => togglePanel(true));
+      togglePanelButton.addEventListener("click", () => {
+        if (isWideDock()) setDockMode("reminders");
+        else togglePanel(false);
+      });
+      openPanelButton.addEventListener("click", () => openDock("manage"));
+      document.getElementById("collapseDockButton")?.addEventListener("click", () => togglePanel(false));
+      document.getElementById("expandDockButton")?.addEventListener("click", () => openDock(shell.dataset.dockMode || "reminders"));
+      document.querySelectorAll("[data-dock-tab]").forEach((button) => {
+        button.addEventListener("click", () => openDock(button.dataset.dockTab));
+      });
       if (panelBackdrop) {
         panelBackdrop.addEventListener("click", () => togglePanel(false));
       }
+      window.addEventListener("resize", () => {
+        syncHeaderHeight();
+        if (isWideDock()) {
+          if (!shell.dataset.userCollapsed) togglePanel(true);
+        } else if (!shell.classList.contains("panel-collapsed") && shell.dataset.overlayOpen !== "1") {
+          togglePanel(false);
+        }
+        syncDockChrome();
+      });
       exportDataButton.addEventListener("click", exportDataBackup);
       importDataButton.addEventListener("click", () => importDataInput.click());
       importDataInput.addEventListener("change", importDataBackup);
@@ -7609,8 +8246,22 @@
       saveState();
     }
 
+    window.DWMDock = {
+      open: openDock,
+      setMode: setDockMode,
+      collapse: () => togglePanel(false),
+      isWide: isWideDock
+    };
+
     reorganizeDashboard();
     bindEvents();
+    syncHeaderHeight();
+    if (isWideDock()) {
+      togglePanel(true);
+      setDockMode("reminders");
+    } else {
+      togglePanel(false);
+    }
     render();
     if (state.currentView === "events") switchView("events");
     document.querySelectorAll("#eventViewToggle button").forEach((b) => {

@@ -53,7 +53,8 @@
     drawer.id = "taskDetailDrawer";
     drawer.className = "detail-drawer";
     drawer.hidden = true;
-    document.body.appendChild(drawer);
+    const dockBody = document.getElementById("sideDockBody");
+    (dockBody || document.body).appendChild(drawer);
     return drawer;
   }
 
@@ -96,6 +97,7 @@
     }).join("") || `<p class="section-note">还没有前置任务。</p>`;
     const predecessorOptions = liveTasks().filter((item) => item.id !== task.id).map((item) => `<option value="${item.id}">${api.escapeHtml(item.title)}</option>`).join("");
     drawer.hidden = false;
+    if (window.DWMDock) window.DWMDock.open("detail");
     drawer.innerHTML = `
       <div class="side-top">
         <div>
@@ -184,7 +186,10 @@
       </div>
     `;
     document.getElementById("detailRepeat").value = task.repeat || "none";
-    document.getElementById("closeTaskDetail").onclick = () => { drawer.hidden = true; };
+    document.getElementById("closeTaskDetail").onclick = () => {
+      drawer.hidden = true;
+      if (window.DWMDock) window.DWMDock.open("reminders");
+    };
     document.getElementById("detailSaveButton").onclick = saveTaskDetail;
     document.getElementById("detailEditButton").onclick = () => api.openEditTaskDialog(task.id);
     document.getElementById("detailCopyButton").onclick = () => copyTask(task.id);
@@ -358,7 +363,10 @@
     api.saveState();
     api.render();
     if (!task.archived) openTaskDetail(task.id);
-    else document.getElementById("taskDetailDrawer").hidden = true;
+    else {
+      document.getElementById("taskDetailDrawer").hidden = true;
+      if (window.DWMDock) window.DWMDock.open("reminders");
+    }
     api.showToast(task.archived ? "任务已归档" : "任务已取消归档");
   }
 
@@ -1265,22 +1273,31 @@
     api.showToast("已生成团队周报，可在管理面板查看");
   }
 
+  function dockHost() {
+    return document.getElementById("sideDockBody") || document.body;
+  }
+
   function ensurePanels() {
+    const host = dockHost();
     if (!document.getElementById("globalSearchPanel")) {
       const panel = document.createElement("div");
       panel.id = "globalSearchPanel";
       panel.className = "search-panel";
       panel.hidden = true;
       panel.innerHTML = `<input id="globalSearchInput" placeholder="搜索任务、员工、项目、事件"><div id="globalSearchResults"></div>`;
-      document.body.appendChild(panel);
+      host.appendChild(panel);
       document.getElementById("globalSearchInput").addEventListener("input", renderGlobalSearch);
+    } else if (host !== document.body && document.getElementById("globalSearchPanel").parentElement !== host) {
+      host.appendChild(document.getElementById("globalSearchPanel"));
     }
     if (!document.getElementById("reminderPanel")) {
       const panel = document.createElement("div");
       panel.id = "reminderPanel";
       panel.className = "reminder-panel";
       panel.hidden = true;
-      document.body.appendChild(panel);
+      host.appendChild(panel);
+    } else if (host !== document.body && document.getElementById("reminderPanel").parentElement !== host) {
+      host.appendChild(document.getElementById("reminderPanel"));
     }
   }
 
@@ -1308,8 +1325,8 @@
     box.innerHTML = hits.slice(0, 20).map((hit) => `<button class="search-hit" type="button" data-hit-type="${hit.type}" data-hit-id="${hit.id}">${api.escapeHtml(hit.title)}</button>`).join("") || `<p class="section-note">没有匹配结果。</p>`;
     box.querySelectorAll(".search-hit").forEach((button) => {
       button.onclick = () => {
-        document.getElementById("globalSearchPanel").hidden = true;
         if (button.dataset.hitType === "task") openTaskDetail(button.dataset.hitId);
+        else document.getElementById("globalSearchPanel").hidden = true;
         if (button.dataset.hitType === "event" && window.showEventDetail) window.showEventDetail(button.dataset.hitId);
         if (button.dataset.hitType === "project") {
           state.activeProjectFilter = button.dataset.hitId;
@@ -1353,7 +1370,12 @@
       ${events.map((ev) => `<button class="reminder-item" type="button" data-event-id="${ev.id}">事件：${api.escapeHtml(ev.title)}</button>`).join("")}
     `;
     panel.querySelectorAll("[data-task-id]").forEach((button) => {
-      button.onclick = () => { panel.hidden = true; openTaskDetail(button.dataset.taskId); };
+      button.onclick = () => { openTaskDetail(button.dataset.taskId); };
+    });
+    panel.querySelectorAll("[data-event-id]").forEach((button) => {
+      button.onclick = () => {
+        if (window.showEventDetail) window.showEventDetail(button.dataset.eventId);
+      };
     });
   }
 
@@ -1375,18 +1397,18 @@
     }
     document.getElementById("globalSearchButton").addEventListener("click", () => {
       ensurePanels();
+      if (window.DWMDock) window.DWMDock.open("search");
       const panel = document.getElementById("globalSearchPanel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) {
-        document.getElementById("globalSearchInput").focus();
-        renderGlobalSearch();
-      }
+      panel.hidden = false;
+      document.getElementById("globalSearchInput").focus();
+      renderGlobalSearch();
     });
     document.getElementById("reminderCenterButton").addEventListener("click", () => {
       ensurePanels();
+      if (window.DWMDock) window.DWMDock.open("reminders");
       const panel = document.getElementById("reminderPanel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) renderReminderCenter();
+      panel.hidden = false;
+      renderReminderCenter();
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
@@ -1406,14 +1428,21 @@
     applyColumnVisibility();
     applyTaskView();
     refreshManageExtras();
-    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden) {
+    const shell = document.getElementById("shell");
+    const dockCollapsed = shell && shell.classList.contains("panel-collapsed");
+    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden && !dockCollapsed) {
       openTaskDetail(detailTaskId);
+    } else if (shell && shell.dataset.dockMode === "reminders") {
+      renderReminderCenter();
     }
   }
 
-  window.DWMFeatures = { openTaskDetail, afterRender };
+  window.DWMFeatures = { openTaskDetail, afterRender, renderReminderCenter };
   window.showEventDetail = window.showEventDetail;
   ensurePanels();
   bindChrome();
+  if (window.DWMDock && window.DWMDock.isWide()) {
+    window.DWMDock.open("reminders");
+  }
   afterRender();
 })();
