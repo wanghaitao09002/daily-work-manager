@@ -63,6 +63,10 @@
   }
 
   function openTaskDetail(taskId) {
+    if (api.openEditTaskDialog) {
+      api.openEditTaskDialog(taskId);
+      return;
+    }
     const task = taskById(taskId);
     if (!task) {
       api.showToast("没有找到这项任务");
@@ -1340,16 +1344,8 @@
   }
 
   function ensurePanels() {
-    const host = dockHost();
-    if (!document.getElementById("reminderPanel")) {
-      const panel = document.createElement("div");
-      panel.id = "reminderPanel";
-      panel.className = "reminder-panel";
-      panel.hidden = true;
-      host.appendChild(panel);
-    } else if (host !== document.body && document.getElementById("reminderPanel").parentElement !== host) {
-      host.appendChild(document.getElementById("reminderPanel"));
-    }
+    const reminderPanel = document.getElementById("reminderPanel");
+    if (reminderPanel) reminderPanel.remove();
   }
 
   let reminderFilter = "all";
@@ -1573,13 +1569,6 @@
     applyColumnVisibility();
     applyTaskView();
     refreshManageExtras();
-    const shell = document.getElementById("shell");
-    const dockCollapsed = shell && shell.classList.contains("panel-collapsed");
-    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden && !dockCollapsed) {
-      openTaskDetail(detailTaskId);
-    } else if (shell && shell.dataset.dockMode === "reminders") {
-      renderReminderCenter();
-    }
   }
 
   window.DWMFeatures = { openTaskDetail, afterRender, renderReminderCenter };
@@ -1588,7 +1577,7 @@
   bindChrome();
   const shell = document.getElementById("shell");
   if (window.DWMDock && shell && !shell.classList.contains("panel-collapsed")) {
-    window.DWMDock.setMode(shell.dataset.dockMode || "reminders");
+    window.DWMDock.setMode("manage");
   }
   afterRender();
 })();

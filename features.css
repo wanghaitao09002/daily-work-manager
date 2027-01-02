@@ -1,10 +1,13 @@
 .work-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 4px 0 16px;
+  width: 100%;
+  margin: 4px 0 10px;
 }
 
 .work-tab {
+  width: 100%;
   padding: 9px 18px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -12,13 +15,15 @@
   color: #334155;
   font-size: 15px;
   font-weight: 700;
+  text-align: center;
   cursor: pointer;
 }
 
-.work-tab.active {
-  color: var(--primary);
-  background: var(--primary-soft);
-  border-color: var(--primary-line);
+.work-tab.active,
+.work-tab.active:hover {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .work-pane[hidden] {
