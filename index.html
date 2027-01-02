@@ -3552,7 +3552,7 @@
       <div class="section-header">
         <div>
           <h2>员工分工</h2>
-          <p class="section-note">查看每位员工当前负荷、进度和未完成任务。</p>
+          <p class="section-note" id="memberBoardNote">查看每位员工当前负荷、进度和未完成任务。</p>
         </div>
         <label class="board-column-control" for="memberColumnSelect">
           每行
@@ -4428,6 +4428,10 @@
 
     function applyMemberChrome() {
       document.body.classList.toggle("member-view", isMemberView());
+      const note = document.getElementById("memberBoardNote");
+      if (note) {
+        note.textContent = isMemberView() ? "查看自己的任务。" : "查看每位员工当前负荷、进度和未完成任务。";
+      }
     }
 
     function saveState() {
@@ -6038,7 +6042,7 @@
                   <div class="member-info">
                     <div class="avatar">${member.name.slice(0, 1)}</div>
                     <div>
-                      <div class="member-name" data-edit-role="${member.id}" title="双击姓名修改岗位">${escapeHtml(member.name)}</div>
+                      <div class="member-name"${isMemberView() ? "" : ` data-edit-role="${member.id}" title="双击姓名修改岗位"`}>${escapeHtml(member.name)}</div>
                       <div class="member-role-row">
                         <div class="member-role">${escapeHtml(member.role || "未填写岗位")}</div>
                       </div>
@@ -6061,6 +6065,7 @@
       memberSection.querySelectorAll("[data-edit-role]").forEach((roleNode) => {
         roleNode.addEventListener("dblclick", (event) => {
           event.stopPropagation();
+          if (isMemberView()) return;
           editMemberRole(roleNode.dataset.editRole);
         });
       });

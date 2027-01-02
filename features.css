@@ -804,7 +804,6 @@ body.member-view #reportCard,
 body.member-view #backupCard,
 body.member-view .member-task-add,
 body.member-view [data-edit-task],
-body.member-view [data-edit-role],
 body.member-view [data-task-select="priority"],
 body.member-view .editable-date,
 body.member-view #detailEditButton,
@@ -816,6 +815,10 @@ body.member-view #cloudLoadButton,
 body.member-view #emptyAddTaskButton,
 body.member-view #taskTools {
   display: none !important;
+}
+
+body.member-view .member-name {
+  cursor: default;
 }
 
 #backupCard .manage-inline .primary-button,
