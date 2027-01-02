@@ -455,12 +455,13 @@
 
   function renderTaskTools() {
     const tools = document.getElementById("taskTools");
-    if (!tools) return;
-    const currentMore = tools.querySelector(".more-tools");
-    const currentCols = tools.querySelector(".column-toggle");
+    const moreSlot = document.getElementById("taskMoreSlot") || tools;
+    if (!moreSlot) return;
+    const currentMore = moreSlot.querySelector(".more-tools");
+    const currentCols = moreSlot.querySelector(".column-toggle");
     if (currentMore) moreToolsOpen = currentMore.open;
     if (currentCols) columnToggleOpen = currentCols.open;
-    tools.innerHTML = `
+    moreSlot.innerHTML = `
       <details class="more-tools"${moreToolsOpen ? " open" : ""}>
         <summary>更多</summary>
         <div class="more-tools-body">
@@ -494,15 +495,17 @@
           <input id="importCsvInput" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </div>
       </details>
-      <div class="saved-filter-row" id="savedFilterRow"></div>
     `;
+    if (tools) {
+      tools.innerHTML = `<div class="saved-filter-row" id="savedFilterRow"></div>`;
+    }
     document.getElementById("listSortSelect").value = state.listSort || "due";
     document.getElementById("listGroupSelect").value = state.listGroup || "none";
     document.getElementById("listSortSelect").onchange = () => { state.listSort = document.getElementById("listSortSelect").value; api.saveState(); api.render(); };
     document.getElementById("listGroupSelect").onchange = () => { state.listGroup = document.getElementById("listGroupSelect").value; api.saveState(); api.render(); };
     document.getElementById("saveFilterButton").onclick = saveCurrentFilter;
     document.getElementById("toggleArchivedButton").onclick = () => { state.showArchived = !state.showArchived; api.saveState(); api.render(); };
-    tools.querySelectorAll("[data-col]").forEach((input) => {
+    moreSlot.querySelectorAll("[data-col]").forEach((input) => {
       input.onchange = () => {
         const col = input.dataset.col;
         const current = new Set(state.visibleColumns || []);
@@ -518,6 +521,7 @@
     document.getElementById("importCsvButton").onclick = () => document.getElementById("importCsvInput").click();
     document.getElementById("importCsvInput").onchange = importTasksFile;
     const savedRow = document.getElementById("savedFilterRow");
+    if (!savedRow) return;
     savedRow.innerHTML = (state.savedFilters || []).map((item) => `<button class="filter-chip" type="button" data-saved-filter="${item.id}">${api.escapeHtml(item.name)}</button>`).join("");
     savedRow.querySelectorAll("[data-saved-filter]").forEach((button) => {
       button.onclick = () => applySavedFilter(button.dataset.savedFilter);

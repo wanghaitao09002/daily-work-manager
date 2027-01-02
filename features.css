@@ -41,6 +41,96 @@
   width: 100%;
 }
 
+.task-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.task-list-head h3 {
+  margin: 0 8px 0 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.task-list-head .task-view-bar,
+.task-list-head .task-more-slot,
+.task-list-head .more-tools {
+  margin: 0;
+  width: auto;
+}
+
+.task-list-head .more-tools {
+  position: relative;
+}
+
+.task-list-head .more-tools > summary {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.task-list-head .more-tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+.task-list-head .more-tools-body {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 8;
+  width: min(720px, 70vw);
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+#workTasksPane:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 255px);
+  min-height: 0;
+}
+
+.task-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  padding: 12px 14px 12px;
+}
+
+.task-panel .task-filter-toolbar {
+  margin: 0 0 8px !important;
+  gap: 6px 10px;
+}
+
+.task-panel #taskTableWrap,
+.task-panel #taskBoardWrap,
+.task-panel #taskGanttWrap {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+.task-panel .task-tools:empty,
+.task-panel .saved-filter-row:empty {
+  display: none;
+  margin: 0;
+}
+
 .more-tools > summary,
 .column-toggle > summary {
   cursor: pointer;
@@ -812,7 +902,8 @@ body.member-view #deleteTaskButton,
 body.member-view #cloudSaveButton,
 body.member-view #cloudLoadButton,
 body.member-view #emptyAddTaskButton,
-body.member-view #taskTools {
+body.member-view #taskTools,
+body.member-view #taskMoreSlot {
   display: none !important;
 }
 

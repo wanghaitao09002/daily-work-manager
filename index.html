@@ -3570,15 +3570,14 @@
 
       <div class="work-pane" id="workTasksPane" hidden>
       <article class="panel task-panel">
-        <div class="panel-header">
-          <div>
-            <h3>任务清单</h3>
+        <div class="task-list-head">
+          <h3>任务清单</h3>
+          <div class="task-view-bar" id="taskViewBar">
+            <button class="filter-chip active" type="button" data-task-view="list">列表</button>
+            <button class="filter-chip" type="button" data-task-view="board">看板</button>
+            <button class="filter-chip" type="button" data-task-view="gantt">时间线</button>
           </div>
-        </div>
-        <div class="task-view-bar" id="taskViewBar">
-          <button class="filter-chip active" type="button" data-task-view="list">列表</button>
-          <button class="filter-chip" type="button" data-task-view="board">看板</button>
-          <button class="filter-chip" type="button" data-task-view="gantt">时间线</button>
+          <div class="task-more-slot" id="taskMoreSlot"></div>
         </div>
         <div class="task-filter-toolbar">
           <div class="filter-row" id="filterRow"></div>
@@ -3609,7 +3608,6 @@
           </div>
         </div>
         <div class="task-tools" id="taskTools"></div>
-        <p class="edit-hint">点击日期可直接修改；点“编辑”可改任务。未完成任务的完成日期显示为“—”。</p>
         <div id="taskTableWrap"></div>
         <div id="taskBoardWrap" hidden></div>
         <div id="taskGanttWrap" hidden></div>
