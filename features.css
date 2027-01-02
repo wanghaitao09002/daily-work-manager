@@ -795,6 +795,29 @@
   margin-bottom: 0;
 }
 
+body.member-view #boardAddTaskButton,
+body.member-view #tabEvents,
+body.member-view #memberManageCard,
+body.member-view #manageExtras,
+body.member-view #trashCard,
+body.member-view #reportCard,
+body.member-view #backupCard,
+body.member-view .member-task-add,
+body.member-view [data-edit-task],
+body.member-view [data-edit-role],
+body.member-view [data-task-select="priority"],
+body.member-view .editable-date,
+body.member-view #detailEditButton,
+body.member-view #detailCopyButton,
+body.member-view #detailArchiveButton,
+body.member-view #deleteTaskButton,
+body.member-view #cloudSaveButton,
+body.member-view #cloudLoadButton,
+body.member-view #emptyAddTaskButton,
+body.member-view #taskTools {
+  display: none !important;
+}
+
 #backupCard .manage-inline .primary-button,
 #backupCard .manage-inline .ghost-button {
   width: 100%;

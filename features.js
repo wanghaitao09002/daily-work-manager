@@ -199,6 +199,17 @@
     };
     document.getElementById("closeTaskDetail").onclick = returnToReminders;
     document.getElementById("backToReminders").onclick = returnToReminders;
+    if (api.isMemberView && api.isMemberView()) {
+      drawer.querySelectorAll("input, select, textarea, button").forEach((node) => {
+        if (["closeTaskDetail", "backToReminders", "detailSaveButton", "detailStatus", "detailProgress"].includes(node.id)) return;
+        if (node.id === "detailStatus" || node.id === "detailProgress") return;
+        node.disabled = true;
+      });
+      const statusInput = document.getElementById("detailStatus");
+      const progressInput = document.getElementById("detailProgress");
+      if (statusInput) statusInput.disabled = false;
+      if (progressInput) progressInput.disabled = false;
+    }
     document.getElementById("detailSaveButton").onclick = saveTaskDetail;
     document.getElementById("detailEditButton").onclick = () => api.openEditTaskDialog(task.id);
     document.getElementById("detailCopyButton").onclick = () => copyTask(task.id);
@@ -244,6 +255,15 @@
   async function saveTaskDetail() {
     const task = currentDetailTask();
     if (!task) return;
+    if (api.isMemberView && api.isMemberView()) {
+      const nextStatus = document.getElementById("detailStatus").value;
+      const nextProgress = document.getElementById("detailProgress").value;
+      api.updateTaskField(task.id, "status", nextStatus === "delayed" ? "delayed" : nextStatus);
+      api.updateTaskProgress(task.id, nextProgress);
+      openTaskDetail(task.id);
+      api.showToast("任务进度已保存");
+      return;
+    }
     const nextMember = document.getElementById("detailMember").value;
     const nextStart = document.getElementById("detailStart").value;
     const nextDue = document.getElementById("detailDue").value;
@@ -1213,15 +1233,18 @@
     const select = document.getElementById("editMemberSelect");
     const nameInput = document.getElementById("editMemberName");
     const roleInput = document.getElementById("editMemberRole");
+    const emailInput = document.getElementById("editMemberEmail");
     if (!select || !nameInput || !roleInput) return;
     const member = api.getMemberById(select.value);
     if (!member) {
       nameInput.value = "";
       roleInput.value = "";
+      if (emailInput) emailInput.value = "";
       return;
     }
     nameInput.value = member.name || "";
     roleInput.value = member.role || "";
+    if (emailInput) emailInput.value = member.loginEmail || "";
   }
 
   function saveMemberEdit() {
@@ -1232,8 +1255,15 @@
       api.showToast("姓名不能为空");
       return;
     }
+    const emailInput = document.getElementById("editMemberEmail");
+    const loginEmail = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    if (loginEmail && state.members.some((item) => item.id !== member.id && String(item.loginEmail || "").trim().toLowerCase() === loginEmail)) {
+      api.showToast("这个登录邮箱已经绑定给其他员工");
+      return;
+    }
     member.name = name;
     member.role = document.getElementById("editMemberRole").value.trim();
+    member.loginEmail = loginEmail;
     api.saveState();
     api.render();
     api.showToast("员工信息已保存");

@@ -3767,6 +3767,10 @@
         <label for="editMemberRole">岗位</label>
         <input id="editMemberRole" type="text">
       </div>
+      <div class="field">
+        <label for="editMemberEmail">登录邮箱</label>
+        <input id="editMemberEmail" type="email" autocomplete="off" placeholder="成员用来登录的邮箱">
+      </div>
       <div class="button-row">
         <button class="ghost-button" type="button" id="saveMemberButton">保存员工信息</button>
         <button class="ghost-button" type="button" id="toggleMemberActiveButton">停用或恢复</button>
@@ -4404,8 +4408,33 @@
     let undoTimer = null;
     let confirmResolver = null;
     let cloudConflictResolver = null;
+    let memberViewActive = false;
+    let memberSession = null;
+    let memberSyncTimer = null;
+
+    function isMemberView() {
+      return Boolean(memberViewActive && memberSession && memberSession.memberId);
+    }
+
+    function normalizeLoginEmail(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function isMemberVisibleTask(task) {
+      if (!isMemberView() || !task) return !isMemberView();
+      const memberId = memberSession.memberId;
+      return task.memberId === memberId || (Array.isArray(task.collaboratorIds) && task.collaboratorIds.includes(memberId));
+    }
+
+    function applyMemberChrome() {
+      document.body.classList.toggle("member-view", isMemberView());
+    }
 
     function saveState() {
+      if (isMemberView()) {
+        scheduleMemberTaskSync(state.selectedTaskId);
+        return;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         activeFilter: state.activeFilter,
         activeStatusFilters: state.activeStatusFilters,
@@ -4686,8 +4715,119 @@
       if (cloudLoginBox) cloudLoginBox.classList.toggle("is-hidden", Boolean(online));
       if (cloudSessionBox) cloudSessionBox.classList.toggle("is-visible", Boolean(online));
       if (cloudAccountLabel) {
-        cloudAccountLabel.textContent = online ? ("已登录：" + (cloudUser.email || "云端账号") + "。改动会自动保存。") : "已登录";
+        cloudAccountLabel.textContent = online
+          ? (isMemberView()
+            ? ("已登录：" + (cloudUser.email || "成员账号"))
+            : ("已登录：" + (cloudUser.email || "云端账号") + "。改动会自动保存。"))
+          : "已登录";
       }
+      if (isMemberView()) {
+        cloudSaveButton.disabled = true;
+        cloudLoadButton.disabled = true;
+      }
+    }
+
+    function isMissingRpcError(error) {
+      const message = String(error && (error.message || error.code) || "");
+      return /could not find the function|schema cache|PGRST202|42883/i.test(message);
+    }
+
+    async function fetchMemberWorkspace() {
+      if (!cloudClient || !cloudUser) return { ok: false, payload: null, missingRpc: false };
+      const { data, error } = await cloudClient.rpc("get_member_workspace");
+      if (error) {
+        return { ok: false, payload: null, missingRpc: isMissingRpcError(error), error };
+      }
+      return { ok: true, payload: data || null, missingRpc: false };
+    }
+
+    function enterMemberView(payload) {
+      if (!payload || !payload.memberId || !payload.data) return false;
+      memberViewActive = true;
+      memberSession = { memberId: payload.memberId };
+      isHydratingCloud = true;
+      state.members = Array.isArray(payload.data.members) ? payload.data.members : [];
+      state.tasks = Array.isArray(payload.data.tasks) ? payload.data.tasks : [];
+      state.events = [];
+      state.projects = Array.isArray(payload.data.projects) ? payload.data.projects : [];
+      state.trashTasks = [];
+      state.trashEvents = [];
+      state.trashMembers = [];
+      state.selectedMemberId = payload.memberId;
+      state.selectedTaskId = state.tasks[0] ? state.tasks[0].id : null;
+      state.activeMemberFilter = "all";
+      normalizeWorkspace();
+      applyMemberChrome();
+      render();
+      isHydratingCloud = false;
+      setCloudStatus("已登录成员账号，仅显示分配给你的任务。", "online");
+      updateCloudButtons();
+      return true;
+    }
+
+    function exitMemberView() {
+      if (!memberViewActive) return;
+      memberViewActive = false;
+      memberSession = null;
+      applyMemberChrome();
+      const restored = loadState();
+      Object.keys(state).forEach((key) => {
+        delete state[key];
+      });
+      Object.assign(state, restored);
+      normalizeWorkspace();
+      render();
+    }
+
+    function scheduleMemberTaskSync(taskId) {
+      if (!isMemberView() || isHydratingCloud || !taskId) return;
+      clearTimeout(memberSyncTimer);
+      memberSyncTimer = setTimeout(() => syncMemberTask(taskId), 400);
+    }
+
+    async function syncMemberTask(taskId) {
+      if (!isMemberView() || !cloudClient || !cloudUser) return;
+      const task = state.tasks.find((item) => item.id === taskId);
+      if (!task || !isMemberVisibleTask(task)) return;
+      const { data, error } = await cloudClient.rpc("update_member_task", {
+        p_task_id: task.id,
+        p_status: task.status,
+        p_progress: Number(task.progress || 0),
+        p_check_note: task.checkNote || "",
+        p_completed_at: task.completedAt || ""
+      });
+      if (error) {
+        setCloudStatus(isMissingRpcError(error)
+          ? "成员更新需要先执行数据库 SQL。"
+          : ("成员任务保存失败：" + error.message), "error");
+        return;
+      }
+      if (data && data.memberId) {
+        enterMemberView(data);
+      }
+      setCloudStatus("已保存你的任务进度。", "online");
+    }
+
+    async function resolveSessionAfterAuth() {
+      const own = await fetchCloudPayload();
+      if (!own.ok) return;
+      if (hasWorkData(own.data)) {
+        memberViewActive = false;
+        memberSession = null;
+        applyMemberChrome();
+        await reconcileCloudAfterAuth();
+        return;
+      }
+      const member = await fetchMemberWorkspace();
+      if (member.ok && member.payload && member.payload.memberId) {
+        enterMemberView(member.payload);
+        showToast("已进入成员视图");
+        return;
+      }
+      if (member.missingRpc) {
+        setCloudStatus("已登录。成员跨账号查看任务需要先执行数据库 SQL。", "warning");
+      }
+      await reconcileCloudAfterAuth();
     }
 
     function applyPersistedState(data) {
@@ -4750,7 +4890,7 @@
         if (cloudUser) {
           cloudEmail.value = cloudUser.email || "";
           setCloudStatus("已登录云端账号，正在核对数据。", "online");
-          await reconcileCloudAfterAuth();
+          await resolveSessionAfterAuth();
         } else {
           setCloudStatus("云端已配置，请登录后同步。", "warning");
         }
@@ -4810,7 +4950,7 @@
       closeRegisterDialog();
       setCloudStatus("注册成功，已登录云端账号。", "online");
       updateCloudButtons();
-      await saveCloudState(true);
+      await resolveSessionAfterAuth();
     }
 
     async function loginCloudAccount() {
@@ -4838,7 +4978,7 @@
       }
       setCloudStatus("已登录云端账号，正在核对数据。", "online");
       updateCloudButtons();
-      await reconcileCloudAfterAuth();
+      await resolveSessionAfterAuth();
     }
 
     async function logoutCloudAccount() {
@@ -4849,6 +4989,7 @@
       cloudPassword.value = "";
       cloudSyncPaused = false;
       pendingCloudData = null;
+      exitMemberView();
       setCloudStatus(isCloudConfigured() ? "已退出云端账号，当前仅本机保存。" : "云端未配置，当前仅本机保存。", "warning");
       updateCloudButtons();
       showToast("已退出云端账号");
@@ -5001,7 +5142,7 @@
     }
 
     function scheduleCloudSave() {
-      if (isHydratingCloud || cloudSyncPaused || !cloudClient || !cloudUser) {
+      if (isMemberView() || isHydratingCloud || cloudSyncPaused || !cloudClient || !cloudUser) {
         return;
       }
       clearTimeout(cloudSaveTimer);
@@ -5009,6 +5150,10 @@
     }
 
     async function saveCloudState(showMessage = false) {
+      if (isMemberView()) {
+        await syncMemberTask(state.selectedTaskId);
+        return;
+      }
       if (!cloudClient || !cloudUser) {
         if (showMessage) showToast("请先登录云端账号");
         return;
@@ -5094,6 +5239,7 @@
       member.active = member.active !== false;
       member.role = typeof member.role === "string" ? member.role : "";
       member.note = typeof member.note === "string" ? member.note : "";
+      member.loginEmail = normalizeLoginEmail(member.loginEmail);
       return member;
     }
 
@@ -5188,7 +5334,7 @@
     }
 
     function getLiveTasks() {
-      return state.tasks.filter(isLiveTask);
+      return state.tasks.filter((task) => isLiveTask(task) && isMemberVisibleTask(task));
     }
 
     function isTaskWaiting(task) {
@@ -5264,10 +5410,14 @@
     }
 
     function getActiveMembers() {
-      return state.members.filter((member) => member && member.active !== false);
+      return state.members.filter((member) => member && member.active !== false && (!isMemberView() || member.id === memberSession.memberId));
     }
 
     function getTasksByMember(memberId) {
+      if (isMemberView()) {
+        if (memberId !== memberSession.memberId) return [];
+        return sortTasks(getLiveTasks());
+      }
       return sortTasks(getLiveTasks().filter((task) => task.memberId === memberId));
     }
 
@@ -5298,6 +5448,10 @@
     function updateTaskField(taskId, field, value) {
       const task = state.tasks.find((item) => item.id === taskId);
       if (!task || !["title", "start", "due", "completedAt", "priority", "status", "memberId"].includes(field)) {
+        return;
+      }
+      if (isMemberView() && (!isMemberVisibleTask(task) || !["status", "completedAt"].includes(field))) {
+        showToast("成员只能更新自己任务的进度或状态");
         return;
       }
       const oldMemberId = task.memberId;
@@ -5351,6 +5505,10 @@
       if (!task) {
         return;
       }
+      if (isMemberView() && !isMemberVisibleTask(task)) {
+        showToast("成员只能更新自己任务的进度或状态");
+        return;
+      }
       const progress = Math.max(0, Math.min(100, Number(value) || 0));
       task.progress = progress;
       if (progress >= 100) {
@@ -5378,6 +5536,9 @@
       const task = state.tasks.find((item) => item.id === cell.dataset.taskId);
       const field = cell.dataset.dateField;
       if (!task || !["start", "due", "completedAt"].includes(field)) {
+        return;
+      }
+      if (isMemberView()) {
         return;
       }
       if (field === "completedAt" && task.status !== "done") {
@@ -5603,7 +5764,7 @@
       const metrics = getTeamMetrics();
       overviewStrip.innerHTML = `
         <div class="overview-card is-primary">
-          <span>团队进度</span>
+          <span>${isMemberView() ? "我的进度" : "团队进度"}</span>
           <strong>${metrics.avgProgress}%</strong>
         </div>
         <div class="overview-card">
@@ -6399,6 +6560,10 @@
     }
 
     function createTask({ memberId, title, start, due, priority = "medium", status = "todo" }) {
+      if (isMemberView()) {
+        showToast("成员不能新增任务");
+        return null;
+      }
       if (!memberId || !title || !start || !due) {
         showToast("请完整填写任务信息");
         return null;
@@ -6531,6 +6696,10 @@
         showToast("没有找到这项任务");
         return;
       }
+      if (isMemberView()) {
+        if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(taskId);
+        return;
+      }
 
       const member = getMemberById(task.memberId);
       editingTaskId = task.id;
@@ -6624,6 +6793,10 @@
       const task = getSelectedTask();
       if (!member || !task) {
         showToast("请先选中员工和任务");
+        return;
+      }
+      if (isMemberView() && !isMemberVisibleTask(task)) {
+        showToast("成员只能更新自己任务的进度或状态");
         return;
       }
 
@@ -8235,6 +8408,7 @@
       renderReportBox();
       renderMemberDeleteOptions();
       updateActionButtons();
+      applyMemberChrome();
       applyWorkTab();
       saveState();
     }
@@ -8292,7 +8466,10 @@
       priorityMeta,
       renderEventsView,
       isTaskWaiting,
-      applyWorkTab
+      applyWorkTab,
+      isMemberView,
+      enterMemberView,
+      exitMemberView
     };
   </script>
   <script src="features.js"></script>
