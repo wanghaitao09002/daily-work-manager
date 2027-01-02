@@ -548,7 +548,7 @@
     state.savedFilters.push({
       id: "f" + Date.now(),
       name: name.trim(),
-      taskSearch: state.taskSearch,
+      taskSearch: "",
       dueFilter: state.dueFilter,
       activeStatusFilters: [...state.activeStatusFilters],
       activeMemberFilter: state.activeMemberFilter,
@@ -563,7 +563,7 @@
   function applySavedFilter(filterId) {
     const item = (state.savedFilters || []).find((entry) => entry.id === filterId);
     if (!item) return;
-    state.taskSearch = item.taskSearch || "";
+    state.taskSearch = "";
     state.dueFilter = item.dueFilter || "all";
     state.activeStatusFilters = Array.isArray(item.activeStatusFilters) ? item.activeStatusFilters : state.activeStatusFilters;
     state.activeMemberFilter = item.activeMemberFilter || "all";
@@ -1028,41 +1028,26 @@
     if (view === "gantt") renderGantt();
   }
 
+  function bindManageExtras() {
+    if (bindManageExtras.bound) return;
+    const addProjectButton = document.getElementById("addProjectButton");
+    const saveTemplateButton = document.getElementById("saveTemplateButton");
+    const saveMemberButton = document.getElementById("saveMemberButton");
+    const toggleMemberActiveButton = document.getElementById("toggleMemberActiveButton");
+    const editMemberSelect = document.getElementById("editMemberSelect");
+    const teamWeeklyButton = document.getElementById("teamWeeklyButton");
+    if (!addProjectButton || !saveTemplateButton || !saveMemberButton || !toggleMemberActiveButton || !editMemberSelect) return;
+    addProjectButton.onclick = addProject;
+    saveTemplateButton.onclick = saveTemplate;
+    saveMemberButton.onclick = saveMemberEdit;
+    toggleMemberActiveButton.onclick = toggleMemberActive;
+    editMemberSelect.onchange = fillMemberEdit;
+    if (teamWeeklyButton) teamWeeklyButton.onclick = generateTeamWeeklyReport;
+    bindManageExtras.bound = true;
+  }
+
   function renderManageExtras() {
-    const panel = document.getElementById("sidePanel");
-    if (!panel || document.getElementById("manageExtras")) return;
-    const section = document.createElement("section");
-    section.id = "manageExtras";
-    section.className = "panel form-card manage-extra";
-    section.innerHTML = `
-      <div class="panel-header"><div><h3>项目与模板</h3><p class="panel-subtitle">项目用于给任务分组。模板可反复用来新建任务。</p></div></div>
-      <div class="field"><label for="projectNameInput">新项目名称</label><input id="projectNameInput" placeholder="例如：叉车终端量产"></div>
-      <button class="primary-button" type="button" id="addProjectButton">添加项目</button>
-      <div id="projectList" class="detail-section"></div>
-      <div class="field"><label for="templateNameInput">模板名称</label><input id="templateNameInput" placeholder="例如：现场验收"></div>
-      <button class="ghost-button" type="button" id="saveTemplateButton">把当前选中任务存为模板</button>
-      <div id="templateList" class="detail-section"></div>
-      <div class="panel-header"><div><h3>成员编辑</h3></div></div>
-      <div class="field"><label for="editMemberSelect">选择员工</label><select id="editMemberSelect"></select></div>
-      <div class="field"><label for="editMemberName">姓名</label><input id="editMemberName"></div>
-      <div class="field"><label for="editMemberRole">岗位</label><input id="editMemberRole"></div>
-      <div class="button-row">
-        <button class="ghost-button" type="button" id="saveMemberButton">保存员工信息</button>
-        <button class="ghost-button" type="button" id="toggleMemberActiveButton">停用或恢复</button>
-      </div>
-      <div class="panel-header"><div><h3>回收站</h3><p class="panel-subtitle">删除的任务、员工和事件会先放到这里。</p></div></div>
-      <div id="trashList"></div>
-      <div class="button-row">
-        <button class="ghost-button" type="button" id="teamWeeklyButton">生成团队周报</button>
-      </div>
-    `;
-    panel.insertBefore(section, panel.children[1]);
-    document.getElementById("addProjectButton").onclick = addProject;
-    document.getElementById("saveTemplateButton").onclick = saveTemplate;
-    document.getElementById("saveMemberButton").onclick = saveMemberEdit;
-    document.getElementById("toggleMemberActiveButton").onclick = toggleMemberActive;
-    document.getElementById("editMemberSelect").onchange = fillMemberEdit;
-    document.getElementById("teamWeeklyButton").onclick = generateTeamWeeklyReport;
+    bindManageExtras();
   }
 
   function refreshManageExtras() {
@@ -1087,7 +1072,10 @@
     }
     const memberSelect = document.getElementById("editMemberSelect");
     if (memberSelect) {
-      memberSelect.innerHTML = state.members.map((member) => `<option value="${member.id}">${api.escapeHtml(member.name)}${member.active === false ? "（已停用）" : ""}</option>`).join("");
+      const previous = memberSelect.value;
+      memberSelect.innerHTML = state.members.map((member) => `<option value="${member.id}">${api.escapeHtml(member.name)}${member.active === false ? "（已停用）" : ""}</option>`).join("") || `<option value="">暂无员工</option>`;
+      if (previous && state.members.some((member) => member.id === previous)) memberSelect.value = previous;
+      else if (state.selectedMemberId) memberSelect.value = state.selectedMemberId;
       fillMemberEdit();
     }
     const trashList = document.getElementById("trashList");
@@ -1222,10 +1210,18 @@
   }
 
   function fillMemberEdit() {
-    const member = api.getMemberById(document.getElementById("editMemberSelect").value);
-    if (!member) return;
-    document.getElementById("editMemberName").value = member.name || "";
-    document.getElementById("editMemberRole").value = member.role || "";
+    const select = document.getElementById("editMemberSelect");
+    const nameInput = document.getElementById("editMemberName");
+    const roleInput = document.getElementById("editMemberRole");
+    if (!select || !nameInput || !roleInput) return;
+    const member = api.getMemberById(select.value);
+    if (!member) {
+      nameInput.value = "";
+      roleInput.value = "";
+      return;
+    }
+    nameInput.value = member.name || "";
+    roleInput.value = member.role || "";
   }
 
   function saveMemberEdit() {
@@ -1311,17 +1307,6 @@
 
   function ensurePanels() {
     const host = dockHost();
-    if (!document.getElementById("globalSearchPanel")) {
-      const panel = document.createElement("div");
-      panel.id = "globalSearchPanel";
-      panel.className = "search-panel";
-      panel.hidden = true;
-      panel.innerHTML = `<input id="globalSearchInput" placeholder="搜索任务、员工、项目、事件"><div id="globalSearchResults"></div>`;
-      host.appendChild(panel);
-      document.getElementById("globalSearchInput").addEventListener("input", renderGlobalSearch);
-    } else if (host !== document.body && document.getElementById("globalSearchPanel").parentElement !== host) {
-      host.appendChild(document.getElementById("globalSearchPanel"));
-    }
     if (!document.getElementById("reminderPanel")) {
       const panel = document.createElement("div");
       panel.id = "reminderPanel";
@@ -1331,42 +1316,6 @@
     } else if (host !== document.body && document.getElementById("reminderPanel").parentElement !== host) {
       host.appendChild(document.getElementById("reminderPanel"));
     }
-  }
-
-  function renderGlobalSearch() {
-    const keyword = document.getElementById("globalSearchInput").value.trim().toLowerCase();
-    const box = document.getElementById("globalSearchResults");
-    if (!keyword) {
-      box.innerHTML = `<p class="section-note">输入关键字后开始搜索。</p>`;
-      return;
-    }
-    const hits = [];
-    liveTasks().forEach((task) => {
-      const hay = [task.title, task.description, ...(task.tags || [])].join(" ").toLowerCase();
-      if (hay.includes(keyword)) hits.push({ type: "task", id: task.id, title: "任务：" + task.title });
-    });
-    state.members.forEach((member) => {
-      if ((member.name + " " + (member.role || "")).toLowerCase().includes(keyword)) hits.push({ type: "member", id: member.id, title: "员工：" + member.name });
-    });
-    (state.projects || []).forEach((project) => {
-      if (project.name.toLowerCase().includes(keyword)) hits.push({ type: "project", id: project.id, title: "项目：" + project.name });
-    });
-    state.events.forEach((ev) => {
-      if ((ev.title + " " + (ev.note || "")).toLowerCase().includes(keyword)) hits.push({ type: "event", id: ev.id, title: "事件：" + ev.title });
-    });
-    box.innerHTML = hits.slice(0, 20).map((hit) => `<button class="search-hit" type="button" data-hit-type="${hit.type}" data-hit-id="${hit.id}">${api.escapeHtml(hit.title)}</button>`).join("") || `<p class="section-note">没有匹配结果。</p>`;
-    box.querySelectorAll(".search-hit").forEach((button) => {
-      button.onclick = () => {
-        if (button.dataset.hitType === "task") openTaskDetail(button.dataset.hitId);
-        else document.getElementById("globalSearchPanel").hidden = true;
-        if (button.dataset.hitType === "event" && window.showEventDetail) window.showEventDetail(button.dataset.hitId);
-        if (button.dataset.hitType === "project") {
-          state.activeProjectFilter = button.dataset.hitId;
-          api.saveState();
-          api.render();
-        }
-      };
-    });
   }
 
   let reminderFilter = "all";
@@ -1576,14 +1525,6 @@
         api.render();
       });
     }
-    document.getElementById("globalSearchButton").addEventListener("click", () => {
-      ensurePanels();
-      if (window.DWMDock) window.DWMDock.open("search");
-      const panel = document.getElementById("globalSearchPanel");
-      panel.hidden = false;
-      document.getElementById("globalSearchInput").focus();
-      renderGlobalSearch();
-    });
     document.getElementById("reminderCenterButton").addEventListener("click", () => {
       ensurePanels();
       if (window.DWMDock) window.DWMDock.open("reminders");
@@ -1592,10 +1533,6 @@
       renderReminderCenter();
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-        event.preventDefault();
-        document.getElementById("globalSearchButton").click();
-      }
       if ((event.key === "n" || event.key === "N") && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
         document.getElementById("boardAddTaskButton").click();
       }
