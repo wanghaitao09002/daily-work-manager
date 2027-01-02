@@ -63,6 +63,10 @@
   }
 
   function openTaskDetail(taskId) {
+    if (api.openEditTaskDialog) {
+      api.openEditTaskDialog(taskId);
+      return;
+    }
     const task = taskById(taskId);
     if (!task) {
       api.showToast("没有找到这项任务");
@@ -455,12 +459,13 @@
 
   function renderTaskTools() {
     const tools = document.getElementById("taskTools");
-    if (!tools) return;
-    const currentMore = tools.querySelector(".more-tools");
-    const currentCols = tools.querySelector(".column-toggle");
+    const moreSlot = document.getElementById("taskMoreSlot") || tools;
+    if (!moreSlot) return;
+    const currentMore = moreSlot.querySelector(".more-tools");
+    const currentCols = moreSlot.querySelector(".column-toggle");
     if (currentMore) moreToolsOpen = currentMore.open;
     if (currentCols) columnToggleOpen = currentCols.open;
-    tools.innerHTML = `
+    moreSlot.innerHTML = `
       <details class="more-tools"${moreToolsOpen ? " open" : ""}>
         <summary>更多</summary>
         <div class="more-tools-body">
@@ -494,15 +499,17 @@
           <input id="importCsvInput" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </div>
       </details>
-      <div class="saved-filter-row" id="savedFilterRow"></div>
     `;
+    if (tools) {
+      tools.innerHTML = `<div class="saved-filter-row" id="savedFilterRow"></div>`;
+    }
     document.getElementById("listSortSelect").value = state.listSort || "due";
     document.getElementById("listGroupSelect").value = state.listGroup || "none";
     document.getElementById("listSortSelect").onchange = () => { state.listSort = document.getElementById("listSortSelect").value; api.saveState(); api.render(); };
     document.getElementById("listGroupSelect").onchange = () => { state.listGroup = document.getElementById("listGroupSelect").value; api.saveState(); api.render(); };
     document.getElementById("saveFilterButton").onclick = saveCurrentFilter;
     document.getElementById("toggleArchivedButton").onclick = () => { state.showArchived = !state.showArchived; api.saveState(); api.render(); };
-    tools.querySelectorAll("[data-col]").forEach((input) => {
+    moreSlot.querySelectorAll("[data-col]").forEach((input) => {
       input.onchange = () => {
         const col = input.dataset.col;
         const current = new Set(state.visibleColumns || []);
@@ -518,6 +525,7 @@
     document.getElementById("importCsvButton").onclick = () => document.getElementById("importCsvInput").click();
     document.getElementById("importCsvInput").onchange = importTasksFile;
     const savedRow = document.getElementById("savedFilterRow");
+    if (!savedRow) return;
     savedRow.innerHTML = (state.savedFilters || []).map((item) => `<button class="filter-chip" type="button" data-saved-filter="${item.id}">${api.escapeHtml(item.name)}</button>`).join("");
     savedRow.querySelectorAll("[data-saved-filter]").forEach((button) => {
       button.onclick = () => applySavedFilter(button.dataset.savedFilter);
@@ -1336,16 +1344,8 @@
   }
 
   function ensurePanels() {
-    const host = dockHost();
-    if (!document.getElementById("reminderPanel")) {
-      const panel = document.createElement("div");
-      panel.id = "reminderPanel";
-      panel.className = "reminder-panel";
-      panel.hidden = true;
-      host.appendChild(panel);
-    } else if (host !== document.body && document.getElementById("reminderPanel").parentElement !== host) {
-      host.appendChild(document.getElementById("reminderPanel"));
-    }
+    const reminderPanel = document.getElementById("reminderPanel");
+    if (reminderPanel) reminderPanel.remove();
   }
 
   let reminderFilter = "all";
@@ -1555,16 +1555,9 @@
         api.render();
       });
     }
-    document.getElementById("reminderCenterButton").addEventListener("click", () => {
-      ensurePanels();
-      if (window.DWMDock) window.DWMDock.open("reminders");
-      const panel = document.getElementById("reminderPanel");
-      panel.hidden = false;
-      renderReminderCenter();
-    });
     document.addEventListener("keydown", (event) => {
       if ((event.key === "n" || event.key === "N") && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-        document.getElementById("boardAddTaskButton").click();
+        if (api.openBoardTaskDialog) api.openBoardTaskDialog();
       }
     });
   }
@@ -1576,13 +1569,6 @@
     applyColumnVisibility();
     applyTaskView();
     refreshManageExtras();
-    const shell = document.getElementById("shell");
-    const dockCollapsed = shell && shell.classList.contains("panel-collapsed");
-    if (detailTaskId && document.getElementById("taskDetailDrawer") && !document.getElementById("taskDetailDrawer").hidden && !dockCollapsed) {
-      openTaskDetail(detailTaskId);
-    } else if (shell && shell.dataset.dockMode === "reminders") {
-      renderReminderCenter();
-    }
   }
 
   window.DWMFeatures = { openTaskDetail, afterRender, renderReminderCenter };
@@ -1591,7 +1577,7 @@
   bindChrome();
   const shell = document.getElementById("shell");
   if (window.DWMDock && shell && !shell.classList.contains("panel-collapsed")) {
-    window.DWMDock.setMode(shell.dataset.dockMode || "reminders");
+    window.DWMDock.setMode("manage");
   }
   afterRender();
 })();

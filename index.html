@@ -2702,7 +2702,7 @@
     }
 
     .shell.panel-collapsed {
-      grid-template-columns: minmax(0, 1fr) 48px;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .main-column {
@@ -3007,14 +3007,7 @@
     }
 
     .shell.panel-collapsed .dock-rail {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 16px;
-      padding: 8px 4px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #fff;
+      display: none;
     }
 
     .dock-rail button {
@@ -3530,13 +3523,11 @@
       <button class="nav-tab" id="tabEvents" type="button">事件备忘录</button>
     </nav>
     <div class="app-header-actions">
-      <button class="primary-button compact-button" id="boardAddTaskButton" type="button">新增任务</button>
-      <button class="ghost-button compact-button" id="reminderCenterButton" type="button">提醒</button>
       <button class="ghost-button compact-button" id="openPanelButton" type="button">管理</button>
       <button class="ghost-button compact-button" id="expandDockButton" type="button" hidden>展开侧栏</button>
     </div>
   </header>
-  <div class="shell" id="shell" data-dock-mode="reminders">
+  <div class="shell panel-collapsed" id="shell" data-dock-mode="manage">
     <div class="main-column">
     <main class="workspace">
       <section class="overview-strip" id="overviewStrip" aria-label="团队进度总览"></section>
@@ -3572,16 +3563,14 @@
 
       <div class="work-pane" id="workTasksPane" hidden>
       <article class="panel task-panel">
-        <div class="panel-header">
-          <div>
-            <h3>任务清单</h3>
-            <p class="table-caption" id="tableCaption"></p>
+        <div class="task-list-head">
+          <h3>任务清单</h3>
+          <div class="task-view-bar" id="taskViewBar">
+            <button class="filter-chip active" type="button" data-task-view="list">列表</button>
+            <button class="filter-chip" type="button" data-task-view="board">看板</button>
+            <button class="filter-chip" type="button" data-task-view="gantt">时间线</button>
           </div>
-        </div>
-        <div class="task-view-bar" id="taskViewBar">
-          <button class="filter-chip active" type="button" data-task-view="list">列表</button>
-          <button class="filter-chip" type="button" data-task-view="board">看板</button>
-          <button class="filter-chip" type="button" data-task-view="gantt">时间线</button>
+          <div class="task-more-slot" id="taskMoreSlot"></div>
         </div>
         <div class="task-filter-toolbar">
           <div class="filter-row" id="filterRow"></div>
@@ -3612,7 +3601,6 @@
           </div>
         </div>
         <div class="task-tools" id="taskTools"></div>
-        <p class="edit-hint">点击日期可直接修改；点“编辑”可改任务。未完成任务的完成日期显示为“—”。</p>
         <div id="taskTableWrap"></div>
         <div id="taskBoardWrap" hidden></div>
         <div id="taskGanttWrap" hidden></div>
@@ -3684,17 +3672,11 @@
     <aside class="side-dock" id="sideDock" aria-label="侧栏">
       <div class="side-dock-head">
         <div class="side-dock-tabs" role="tablist" aria-label="侧栏内容">
-          <button class="side-dock-tab active" type="button" data-dock-tab="reminders" role="tab">提醒</button>
-          <button class="side-dock-tab" type="button" data-dock-tab="detail" role="tab">详情</button>
-          <button class="side-dock-tab" type="button" data-dock-tab="manage" role="tab">管理</button>
+          <button class="side-dock-tab active" type="button" data-dock-tab="manage" role="tab">管理</button>
         </div>
         <button class="ghost-button compact-button" id="collapseDockButton" type="button">收起</button>
       </div>
       <div class="side-dock-body" id="sideDockBody">
-        <div class="dock-detail-empty" id="dockDetailEmpty">
-          <strong>还没有选中任务</strong>
-          <p class="section-note">点击任务名称、提醒条目或看板卡片后，这里会显示详情。</p>
-        </div>
   <aside class="side-panel" id="sidePanel">
     <div class="side-top">
       <button class="close-button" id="togglePanelButton" type="button" aria-label="关闭管理面板">×</button>
@@ -3843,8 +3825,6 @@
       </div>
     </aside>
     <nav class="dock-rail" id="dockRail" aria-label="侧栏快捷入口" hidden>
-      <button type="button" data-dock-tab="reminders">提醒</button>
-      <button type="button" data-dock-tab="detail">详情</button>
       <button type="button" data-dock-tab="manage">管理</button>
     </nav>
   </div>
@@ -4318,10 +4298,8 @@
     const customStartDate = document.getElementById("customStartDate");
     const customEndDate = document.getElementById("customEndDate");
     const quickFilterRow = document.getElementById("quickFilterRow");
-    const boardAddTaskButton = document.getElementById("boardAddTaskButton");
     const taskTableWrap = document.getElementById("taskTableWrap");
     const profileCard = document.getElementById("profileCard");
-    const tableCaption = document.getElementById("tableCaption");
 
     const memberForm = document.getElementById("memberForm");
     const dialogTaskForm = document.getElementById("dialogTaskForm");
@@ -6174,15 +6152,6 @@
 
     function renderTaskTable() {
       const tasks = getVisibleTasks();
-      const startRange = getStartDateRange();
-      const startFilterLabel = state.startDateFilter === "week"
-        ? "本周事项"
-        : state.startDateFilter === "month"
-          ? "本月事项"
-          : state.startDateFilter === "custom" && startRange
-            ? `定义时间内事项：${startRange[0]} 至 ${startRange[1]}`
-            : "全部开始时间";
-      tableCaption.textContent = `当前显示 ${tasks.length} 项任务 · ${startFilterLabel}`;
       // 强制去掉筛选栏下方点线
       const ft = document.querySelector(".task-filter-toolbar");
       if (ft) { ft.style.border = "none"; ft.style.boxShadow = "none"; ft.style.background = "none"; }
@@ -6701,7 +6670,7 @@
         return;
       }
       if (isMemberView()) {
-        if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(taskId);
+        openInspectDialog(taskId);
         return;
       }
 
@@ -7243,7 +7212,7 @@
     function saveDockPrefs() {
       localStorage.setItem(DOCK_PREF_KEY, JSON.stringify({
         open: !shell.classList.contains("panel-collapsed"),
-        tab: shell.dataset.dockMode || "reminders"
+        tab: "manage"
       }));
     }
 
@@ -7252,29 +7221,17 @@
       const expandDockButton = document.getElementById("expandDockButton");
       const dockRail = document.getElementById("dockRail");
       if (expandDockButton) expandDockButton.hidden = !collapsed || isWideDock();
-      if (dockRail) dockRail.hidden = !(collapsed && isWideDock());
+      if (dockRail) dockRail.hidden = true;
       if (panelBackdrop) {
         panelBackdrop.hidden = collapsed || isWideDock();
       }
     }
 
     function setDockMode(mode) {
-      const nextMode = ["reminders", "manage", "detail"].includes(mode) ? mode : "reminders";
-      shell.dataset.dockMode = nextMode;
+      shell.dataset.dockMode = "manage";
       document.querySelectorAll("[data-dock-tab]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.dockTab === nextMode);
+        button.classList.toggle("active", button.dataset.dockTab === "manage");
       });
-      const reminderPanel = document.getElementById("reminderPanel");
-      const detailDrawer = document.getElementById("taskDetailDrawer");
-      const detailEmpty = document.getElementById("dockDetailEmpty");
-      if (reminderPanel) reminderPanel.hidden = nextMode !== "reminders";
-      if (detailDrawer) detailDrawer.hidden = nextMode !== "detail" || !detailDrawer.innerHTML.trim();
-      if (detailEmpty) {
-        detailEmpty.hidden = !(nextMode === "detail" && (!detailDrawer || detailDrawer.hidden));
-      }
-      if (nextMode === "reminders" && window.DWMFeatures && window.DWMFeatures.renderReminderCenter) {
-        window.DWMFeatures.renderReminderCenter();
-      }
       saveDockPrefs();
     }
 
@@ -7296,7 +7253,7 @@
 
     function openDock(mode) {
       togglePanel(true);
-      setDockMode(mode || shell.dataset.dockMode || "reminders");
+      setDockMode("manage");
     }
 
     function reorganizeDashboard() {
@@ -8155,7 +8112,6 @@
       memberDialogBackdrop.addEventListener("click", (event) => {
         if (event.target === memberDialogBackdrop) closeMemberDialog();
       });
-      boardAddTaskButton.addEventListener("click", openBoardTaskDialog);
       undoBarButton.addEventListener("click", restoreUndo);
       cloudKeepLocalButton.addEventListener("click", () => closeCloudConflictDialog("local"));
       cloudKeepCloudButton.addEventListener("click", () => closeCloudConflictDialog("cloud"));
@@ -8246,13 +8202,13 @@
       completeTaskButton.addEventListener("click", markTaskDone);
       deleteTaskButton.addEventListener("click", deleteCurrentTask);
       deleteMemberButton.addEventListener("click", deleteCurrentMember);
-      togglePanelButton.addEventListener("click", () => {
-        if (isWideDock()) setDockMode("reminders");
+      togglePanelButton.addEventListener("click", () => togglePanel(false));
+      openPanelButton.addEventListener("click", () => {
+        if (shell.classList.contains("panel-collapsed")) openDock("manage");
         else togglePanel(false);
       });
-      openPanelButton.addEventListener("click", () => openDock("manage"));
       document.getElementById("collapseDockButton")?.addEventListener("click", () => togglePanel(false));
-      document.getElementById("expandDockButton")?.addEventListener("click", () => openDock(shell.dataset.dockMode || "reminders"));
+      document.getElementById("expandDockButton")?.addEventListener("click", () => openDock("manage"));
       document.querySelectorAll("[data-dock-tab]").forEach((button) => {
         button.addEventListener("click", () => openDock(button.dataset.dockTab));
       });
@@ -8262,7 +8218,7 @@
       window.addEventListener("resize", () => {
         syncHeaderHeight();
         if (isWideDock()) {
-          if (!shell.dataset.userCollapsed) togglePanel(true);
+          if (!shell.dataset.userCollapsed && shell.dataset.dockMode === "manage" && readDockPrefs().open === true && readDockPrefs().tab === "manage") togglePanel(true);
         } else if (!shell.classList.contains("panel-collapsed") && shell.dataset.overlayOpen !== "1") {
           togglePanel(false);
         }
@@ -8396,7 +8352,6 @@
       });
       ensureSelection();
       state.members.forEach((member) => updateMemberSnapshot(member.id));
-      tableCaption.textContent = "";
       renderStatsGrid();
       renderOverview();
       renderFollowBoard();
@@ -8428,12 +8383,14 @@
     bindEvents();
     syncHeaderHeight();
     const dockPrefs = readDockPrefs();
+    const legacyDockTab = dockPrefs.tab === "reminders" || dockPrefs.tab === "detail" || !dockPrefs.tab;
     if (isWideDock()) {
-      const shouldOpen = dockPrefs.open !== false;
+      const shouldOpen = dockPrefs.open === true && dockPrefs.tab === "manage" && !legacyDockTab;
       togglePanel(shouldOpen);
-      setDockMode(dockPrefs.tab || "reminders");
+      setDockMode("manage");
     } else {
       togglePanel(false);
+      setDockMode("manage");
     }
     render();
     if (state.currentView === "events") switchView("events");
@@ -8471,6 +8428,7 @@
       renderEventsView,
       isTaskWaiting,
       applyWorkTab,
+      openBoardTaskDialog,
       isMemberView,
       enterMemberView,
       exitMemberView
