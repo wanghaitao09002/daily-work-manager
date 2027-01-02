@@ -1681,9 +1681,10 @@
 
     .toast {
       position: fixed;
-      right: 28px;
-      bottom: 24px;
-      z-index: 20;
+      left: 50%;
+      right: auto;
+      bottom: 28px;
+      z-index: 80;
       padding: 12px 16px;
       border-radius: 14px;
       color: #fff;
@@ -1691,13 +1692,13 @@
       box-shadow: 0 18px 40px rgba(31, 42, 61, 0.18);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
+      transform: translateX(-50%) translateY(10px);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateX(-50%) translateY(0);
     }
 
     .modal-backdrop {
@@ -2188,8 +2189,9 @@
 
     .app-brand strong {
       display: block;
-      font-size: 16px;
-      line-height: 1.3;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 800;
     }
 
     .app-brand span,
@@ -2665,7 +2667,7 @@
     }
 
     .app-brand strong {
-      font-size: 18px;
+      font-size: 24px;
     }
 
     .app-brand span,
@@ -2915,6 +2917,7 @@
 
     .member-name {
       font-size: 17px;
+      cursor: pointer;
     }
 
     .member-highlight,
@@ -3098,6 +3101,16 @@
       transform: none;
       overflow: visible;
       background: #fff;
+    }
+
+    .manage-split {
+      height: 1px;
+      margin: 14px 0 12px;
+      background: var(--line);
+    }
+
+    .side-dock .side-panel .close-button {
+      display: none;
     }
 
     .side-dock .side-panel,
@@ -3510,7 +3523,6 @@
       <img class="brand-logo" src="assets/langyun-logo-icon.png" alt="朗云物联logo">
       <div>
         <strong>日常作业分工与进度管理</strong>
-        <span>谁在做什么 · 进度如何 · 哪些要跟进</span>
       </div>
     </div>
     <nav class="top-nav">
@@ -3518,9 +3530,7 @@
       <button class="nav-tab" id="tabEvents" type="button">事件备忘录</button>
     </nav>
     <div class="app-header-actions">
-      <button class="ghost-button compact-button" id="boardAddMemberButton" type="button">新增员工</button>
       <button class="primary-button compact-button" id="boardAddTaskButton" type="button">新增任务</button>
-      <button class="ghost-button compact-button" id="globalSearchButton" type="button">搜索</button>
       <button class="ghost-button compact-button" id="reminderCenterButton" type="button">提醒</button>
       <button class="ghost-button compact-button" id="openPanelButton" type="button">管理</button>
       <button class="ghost-button compact-button" id="expandDockButton" type="button" hidden>展开侧栏</button>
@@ -3542,7 +3552,7 @@
       <div class="section-header">
         <div>
           <h2>员工分工</h2>
-          <p class="section-note">查看每位员工当前负荷、进度和未完成任务。</p>
+          <p class="section-note" id="memberBoardNote">查看每位员工当前负荷、进度和未完成任务。</p>
         </div>
         <label class="board-column-control" for="memberColumnSelect">
           每行
@@ -3577,7 +3587,6 @@
           <div class="filter-row" id="filterRow"></div>
           <div class="quick-filter-row" id="quickFilterRow">
             <button class="filter-chip" type="button" data-due-filter="today">今天到期</button>
-            <input class="task-search-input" id="taskSearchInput" type="search" placeholder="搜索任务、描述或标签" aria-label="搜索任务名称">
           </div>
           <div class="filter-controls">
             <div class="start-filter" id="startFilterWrap">
@@ -3688,18 +3697,46 @@
         </div>
   <aside class="side-panel" id="sidePanel">
     <div class="side-top">
-      <div>
-        <h2>管理</h2>
-        <p class="side-note">员工维护、报表、云端同步和备份。</p>
-      </div>
       <button class="close-button" id="togglePanelButton" type="button" aria-label="关闭管理面板">×</button>
     </div>
 
-    <section class="panel form-card">
+    <section class="panel form-card" id="cloudSyncCard">
       <div class="panel-header">
         <div>
-          <h3>员工维护</h3>
-          <p class="panel-subtitle">也可在顶部或空状态中新增员工。删除会同时去掉该员工的任务。</p>
+          <h3>云端登录</h3>
+        </div>
+      </div>
+      <span class="cloud-status is-warning" id="cloudStatus">云端未配置，当前仅本机保存。</span>
+      <div class="cloud-login-box" id="cloudLoginBox">
+        <div class="field">
+          <label for="cloudEmail">账号邮箱</label>
+          <input id="cloudEmail" type="email" autocomplete="username" placeholder="请输入邮箱">
+        </div>
+        <div class="field">
+          <label for="cloudPassword">登录密码</label>
+          <div class="password-field">
+            <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="请输入密码">
+            <button type="button" id="togglePasswordBtn" aria-label="显示密码">显示</button>
+          </div>
+        </div>
+        <div class="split-actions">
+          <button class="primary-button" id="cloudLoginButton" type="button">登录</button>
+          <button class="ghost-button" id="cloudRegisterButton" type="button">注册账号</button>
+        </div>
+      </div>
+      <div class="cloud-session-box" id="cloudSessionBox">
+        <p class="panel-subtitle" id="cloudAccountLabel">已登录</p>
+        <button class="ghost-button" id="cloudSaveButton" type="button">立即保存到云端</button>
+        <button class="ghost-button" id="cloudLoadButton" type="button">用云端数据替换本机</button>
+        <button class="ghost-button" id="cloudPasswordButton" type="button">修改登录密码</button>
+        <button class="danger-button" id="cloudLogoutButton" type="button">退出云端账号</button>
+      </div>
+    </section>
+
+    <section class="panel form-card" id="memberManageCard">
+      <div class="panel-header">
+        <div>
+          <h3>员工</h3>
         </div>
       </div>
       <form id="memberForm">
@@ -3715,97 +3752,93 @@
           <label for="memberNote">备注</label>
           <textarea id="memberNote" name="memberNote" rows="2" placeholder="可记录当前负责方向或说明"></textarea>
         </div>
-        <button class="primary-button" type="submit">添加员工</button>
+        <button class="primary-button" type="submit">新增员工</button>
       </form>
+      <div class="manage-split"></div>
       <div class="field">
-        <label for="deleteMemberSelect">删除员工</label>
-        <select id="deleteMemberSelect"></select>
+        <label for="editMemberSelect">选择员工</label>
+        <select id="editMemberSelect"></select>
       </div>
-      <button class="danger-button" id="deleteMemberButton" type="button">删除选中员工</button>
+      <div class="field">
+        <label for="editMemberName">姓名</label>
+        <input id="editMemberName" type="text">
+      </div>
+      <div class="field">
+        <label for="editMemberRole">岗位</label>
+        <input id="editMemberRole" type="text">
+      </div>
+      <div class="field">
+        <label for="editMemberEmail">登录邮箱</label>
+        <input id="editMemberEmail" type="email" autocomplete="off" placeholder="成员用来登录的邮箱">
+      </div>
+      <div class="button-row">
+        <button class="ghost-button" type="button" id="saveMemberButton">保存员工信息</button>
+        <button class="ghost-button" type="button" id="toggleMemberActiveButton">停用或恢复</button>
+        <button class="danger-button" id="deleteMemberButton" type="button">删除选中员工</button>
+      </div>
     </section>
 
     <section class="profile-card" id="profileCard"></section>
     <div class="stat-grid" id="statsGrid" hidden></div>
 
-    <section class="panel form-card" id="sideEventPanel">
+    <section class="panel form-card manage-extra" id="manageExtras">
       <div class="panel-header">
         <div>
-          <h3>近期事件</h3>
-          <p class="panel-subtitle">今天和近期日程一览，点击可查看详情。</p>
+          <h3>项目与模板</h3>
         </div>
       </div>
-      <div id="sideEventList"></div>
-      <div class="button-row">
-        <button class="ghost-button" id="sideGotoEventBtn" type="button">打开日历视图</button>
+      <div class="manage-inline">
+        <input id="projectNameInput" type="text" placeholder="新项目名称" aria-label="新项目名称">
+        <button class="primary-button" type="button" id="addProjectButton">添加项目</button>
+      </div>
+      <div id="projectList" class="manage-list"></div>
+      <div class="manage-inline">
+        <input id="templateNameInput" type="text" placeholder="模板名称" aria-label="模板名称">
+        <button class="ghost-button" type="button" id="saveTemplateButton">存为模板</button>
+      </div>
+      <div id="templateList" class="manage-list"></div>
+    </section>
+
+    <section class="panel form-card" id="trashCard">
+      <div class="panel-header">
+        <div>
+          <h3>回收站</h3>
+        </div>
+      </div>
+      <div id="trashList" class="manage-list"></div>
+    </section>
+
+    <section class="panel form-card" id="reportCard">
+      <div class="panel-header">
+        <div>
+          <h3>报表</h3>
+        </div>
+      </div>
+      <div class="manage-report-actions">
+        <button class="ghost-button" id="exportDailyButton" type="button">生成日报</button>
+        <button class="ghost-button" id="exportWeeklyButton" type="button">生成周报</button>
+        <button class="ghost-button" type="button" id="teamWeeklyButton">团队周报</button>
+      </div>
+      <textarea class="report-preview" id="reportPreview" placeholder="生成后可在这里查看和修改"></textarea>
+      <div class="manage-report-tools">
+        <button class="ghost-button" id="copyReportButton" type="button" hidden>复制</button>
+        <button class="ghost-button" id="downloadReportButton" type="button" hidden>下载</button>
+        <button class="ghost-button" id="printBoardButton" type="button">打印</button>
       </div>
     </section>
 
-    <section class="panel form-card">
+    <section class="panel form-card" id="backupCard">
       <div class="panel-header">
         <div>
-          <h3>日报 / 周报</h3>
-          <p class="panel-subtitle">按当前选中员工生成汇报，也可以打印团队完成情况。</p>
+          <h3>备份恢复</h3>
         </div>
       </div>
-      <div class="split-actions">
-        <button class="action-button" id="exportDailyButton" type="button">生成日报</button>
-        <button class="action-button" id="exportWeeklyButton" type="button">生成周报</button>
+      <div class="manage-inline">
+        <button class="primary-button" id="exportDataButton" type="button">导出备份</button>
+        <button class="ghost-button" id="importDataButton" type="button">导入恢复</button>
       </div>
-      <div class="report-head">
-        <strong id="reportTitle">未生成报表</strong>
-        <span class="hint-text">生成后可复制、下载，或继续修改内容。</span>
-      </div>
-      <textarea class="report-preview" id="reportPreview" placeholder="这里会显示选中员工的日报或周报内容。"></textarea>
-      <div class="button-row">
-        <button class="ghost-button" id="copyReportButton" type="button">复制报表内容</button>
-        <button class="ghost-button" id="downloadReportButton" type="button">下载 TXT</button>
-        <button class="primary-button" id="printBoardButton" type="button">打印团队完成情况</button>
-      </div>
+      <input class="import-file-input" id="importDataInput" type="file" accept="application/json,.json">
     </section>
-
-    <details class="panel-fold" id="cloudSyncFold">
-      <summary>云端同步</summary>
-      <div class="panel-fold-body">
-        <p class="panel-subtitle">登录后，改动会自动保存到云端。如果本机和云端都有数据，会先请你选择保留哪一份。</p>
-        <span class="cloud-status is-warning" id="cloudStatus">云端未配置，当前仅本机保存。</span>
-        <div class="cloud-login-box" id="cloudLoginBox">
-          <div class="field">
-            <label for="cloudEmail">账号邮箱</label>
-            <input id="cloudEmail" type="email" autocomplete="email" placeholder="请输入邮箱">
-          </div>
-          <div class="field">
-            <label for="cloudPassword">登录密码</label>
-            <div class="password-field">
-              <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="请输入密码">
-              <button type="button" id="togglePasswordBtn" aria-label="显示密码">显示</button>
-            </div>
-          </div>
-          <div class="split-actions">
-            <button class="primary-button" id="cloudLoginButton" type="button">登录</button>
-            <button class="ghost-button" id="cloudRegisterButton" type="button">注册账号</button>
-          </div>
-        </div>
-        <div class="cloud-session-box" id="cloudSessionBox">
-          <p class="panel-subtitle" id="cloudAccountLabel">已登录</p>
-          <button class="ghost-button" id="cloudSaveButton" type="button">立即保存到云端</button>
-          <button class="ghost-button" id="cloudLoadButton" type="button">用云端数据替换本机</button>
-          <button class="ghost-button" id="cloudPasswordButton" type="button">修改登录密码</button>
-          <button class="danger-button" id="cloudLogoutButton" type="button">退出云端账号</button>
-        </div>
-      </div>
-    </details>
-
-    <details class="panel-fold" id="backupFold">
-      <summary>数据备份 / 恢复</summary>
-      <div class="panel-fold-body">
-        <p class="panel-subtitle">员工和任务默认保存在浏览器本地。导入备份会覆盖当前数据，导入前会先确认。</p>
-        <div class="split-actions">
-          <button class="primary-button" id="exportDataButton" type="button">导出数据备份</button>
-          <button class="ghost-button" id="importDataButton" type="button">导入数据恢复</button>
-        </div>
-        <input class="import-file-input" id="importDataInput" type="file" accept="application/json,.json">
-      </div>
-    </details>
   </aside>
       </div>
     </aside>
@@ -4226,7 +4259,7 @@
           startDateFilter: ["all", "week", "month", "custom"].includes(parsed.startDateFilter) ? parsed.startDateFilter : "all",
           customStartDate: typeof parsed.customStartDate === "string" ? parsed.customStartDate : "",
           customEndDate: typeof parsed.customEndDate === "string" ? parsed.customEndDate : "",
-          taskSearch: typeof parsed.taskSearch === "string" ? parsed.taskSearch : "",
+          taskSearch: "",
           dueFilter: ["all", "today", "overdue"].includes(parsed.dueFilter) ? parsed.dueFilter : "all",
           memberColumns: ["auto", "1", "2", "3", "4", "5", "6"].includes(String(parsed.memberColumns)) ? String(parsed.memberColumns) : defaultState.memberColumns,
           reportTitle: typeof parsed.reportTitle === "string" ? parsed.reportTitle : "",
@@ -4284,9 +4317,7 @@
     const startFilterWrap = document.getElementById("startFilterWrap");
     const customStartDate = document.getElementById("customStartDate");
     const customEndDate = document.getElementById("customEndDate");
-    const taskSearchInput = document.getElementById("taskSearchInput");
     const quickFilterRow = document.getElementById("quickFilterRow");
-    const boardAddMemberButton = document.getElementById("boardAddMemberButton");
     const boardAddTaskButton = document.getElementById("boardAddTaskButton");
     const taskTableWrap = document.getElementById("taskTableWrap");
     const profileCard = document.getElementById("profileCard");
@@ -4311,7 +4342,7 @@
     const completeTaskButton = document.getElementById("completeTaskButton");
     const deleteTaskButton = document.getElementById("deleteTaskButton");
     const deleteMemberButton = document.getElementById("deleteMemberButton");
-    const deleteMemberSelect = document.getElementById("deleteMemberSelect");
+    const deleteMemberSelect = document.getElementById("editMemberSelect");
     const togglePanelButton = document.getElementById("togglePanelButton");
     const openPanelButton = document.getElementById("openPanelButton");
     const exportDataButton = document.getElementById("exportDataButton");
@@ -4377,8 +4408,37 @@
     let undoTimer = null;
     let confirmResolver = null;
     let cloudConflictResolver = null;
+    let memberViewActive = false;
+    let memberSession = null;
+    let memberSyncTimer = null;
+
+    function isMemberView() {
+      return Boolean(memberViewActive && memberSession && memberSession.memberId);
+    }
+
+    function normalizeLoginEmail(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function isMemberVisibleTask(task) {
+      if (!isMemberView() || !task) return !isMemberView();
+      const memberId = memberSession.memberId;
+      return task.memberId === memberId || (Array.isArray(task.collaboratorIds) && task.collaboratorIds.includes(memberId));
+    }
+
+    function applyMemberChrome() {
+      document.body.classList.toggle("member-view", isMemberView());
+      const note = document.getElementById("memberBoardNote");
+      if (note) {
+        note.textContent = isMemberView() ? "查看自己的任务。" : "查看每位员工当前负荷、进度和未完成任务。";
+      }
+    }
 
     function saveState() {
+      if (isMemberView()) {
+        scheduleMemberTaskSync(state.selectedTaskId);
+        return;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         activeFilter: state.activeFilter,
         activeStatusFilters: state.activeStatusFilters,
@@ -4386,7 +4446,7 @@
         startDateFilter: state.startDateFilter,
         customStartDate: state.customStartDate,
         customEndDate: state.customEndDate,
-        taskSearch: state.taskSearch,
+        taskSearch: "",
         dueFilter: state.dueFilter,
         memberColumns: state.memberColumns,
         selectedMemberId: state.selectedMemberId,
@@ -4429,7 +4489,7 @@
         startDateFilter: state.startDateFilter,
         customStartDate: state.customStartDate,
         customEndDate: state.customEndDate,
-        taskSearch: state.taskSearch,
+        taskSearch: "",
         dueFilter: state.dueFilter,
         memberColumns: state.memberColumns,
         selectedMemberId: state.selectedMemberId,
@@ -4659,8 +4719,119 @@
       if (cloudLoginBox) cloudLoginBox.classList.toggle("is-hidden", Boolean(online));
       if (cloudSessionBox) cloudSessionBox.classList.toggle("is-visible", Boolean(online));
       if (cloudAccountLabel) {
-        cloudAccountLabel.textContent = online ? ("已登录：" + (cloudUser.email || "云端账号") + "。改动会自动保存。") : "已登录";
+        cloudAccountLabel.textContent = online
+          ? (isMemberView()
+            ? ("已登录：" + (cloudUser.email || "成员账号"))
+            : ("已登录：" + (cloudUser.email || "云端账号") + "。改动会自动保存。"))
+          : "已登录";
       }
+      if (isMemberView()) {
+        cloudSaveButton.disabled = true;
+        cloudLoadButton.disabled = true;
+      }
+    }
+
+    function isMissingRpcError(error) {
+      const message = String(error && (error.message || error.code) || "");
+      return /could not find the function|schema cache|PGRST202|42883/i.test(message);
+    }
+
+    async function fetchMemberWorkspace() {
+      if (!cloudClient || !cloudUser) return { ok: false, payload: null, missingRpc: false };
+      const { data, error } = await cloudClient.rpc("get_member_workspace");
+      if (error) {
+        return { ok: false, payload: null, missingRpc: isMissingRpcError(error), error };
+      }
+      return { ok: true, payload: data || null, missingRpc: false };
+    }
+
+    function enterMemberView(payload) {
+      if (!payload || !payload.memberId || !payload.data) return false;
+      memberViewActive = true;
+      memberSession = { memberId: payload.memberId };
+      isHydratingCloud = true;
+      state.members = Array.isArray(payload.data.members) ? payload.data.members : [];
+      state.tasks = Array.isArray(payload.data.tasks) ? payload.data.tasks : [];
+      state.events = [];
+      state.projects = Array.isArray(payload.data.projects) ? payload.data.projects : [];
+      state.trashTasks = [];
+      state.trashEvents = [];
+      state.trashMembers = [];
+      state.selectedMemberId = payload.memberId;
+      state.selectedTaskId = state.tasks[0] ? state.tasks[0].id : null;
+      state.activeMemberFilter = "all";
+      normalizeWorkspace();
+      applyMemberChrome();
+      render();
+      isHydratingCloud = false;
+      setCloudStatus("已登录成员账号，仅显示分配给你的任务。", "online");
+      updateCloudButtons();
+      return true;
+    }
+
+    function exitMemberView() {
+      if (!memberViewActive) return;
+      memberViewActive = false;
+      memberSession = null;
+      applyMemberChrome();
+      const restored = loadState();
+      Object.keys(state).forEach((key) => {
+        delete state[key];
+      });
+      Object.assign(state, restored);
+      normalizeWorkspace();
+      render();
+    }
+
+    function scheduleMemberTaskSync(taskId) {
+      if (!isMemberView() || isHydratingCloud || !taskId) return;
+      clearTimeout(memberSyncTimer);
+      memberSyncTimer = setTimeout(() => syncMemberTask(taskId), 400);
+    }
+
+    async function syncMemberTask(taskId) {
+      if (!isMemberView() || !cloudClient || !cloudUser) return;
+      const task = state.tasks.find((item) => item.id === taskId);
+      if (!task || !isMemberVisibleTask(task)) return;
+      const { data, error } = await cloudClient.rpc("update_member_task", {
+        p_task_id: task.id,
+        p_status: task.status,
+        p_progress: Number(task.progress || 0),
+        p_check_note: task.checkNote || "",
+        p_completed_at: task.completedAt || ""
+      });
+      if (error) {
+        setCloudStatus(isMissingRpcError(error)
+          ? "成员更新需要先执行数据库 SQL。"
+          : ("成员任务保存失败：" + error.message), "error");
+        return;
+      }
+      if (data && data.memberId) {
+        enterMemberView(data);
+      }
+      setCloudStatus("已保存你的任务进度。", "online");
+    }
+
+    async function resolveSessionAfterAuth() {
+      const own = await fetchCloudPayload();
+      if (!own.ok) return;
+      if (hasWorkData(own.data)) {
+        memberViewActive = false;
+        memberSession = null;
+        applyMemberChrome();
+        await reconcileCloudAfterAuth();
+        return;
+      }
+      const member = await fetchMemberWorkspace();
+      if (member.ok && member.payload && member.payload.memberId) {
+        enterMemberView(member.payload);
+        showToast("已进入成员视图");
+        return;
+      }
+      if (member.missingRpc) {
+        setCloudStatus("已登录。成员跨账号查看任务需要先执行数据库 SQL。", "warning");
+      }
+      await reconcileCloudAfterAuth();
     }
 
     function applyPersistedState(data) {
@@ -4680,7 +4851,7 @@
       state.startDateFilter = ["all", "week", "month", "custom"].includes(data.startDateFilter) ? data.startDateFilter : "all";
       state.customStartDate = typeof data.customStartDate === "string" ? data.customStartDate : "";
       state.customEndDate = typeof data.customEndDate === "string" ? data.customEndDate : "";
-      state.taskSearch = typeof data.taskSearch === "string" ? data.taskSearch : "";
+      state.taskSearch = "";
       state.dueFilter = ["all", "today", "overdue"].includes(data.dueFilter) ? data.dueFilter : "all";
       state.memberColumns = ["auto", "1", "2", "3", "4", "5", "6"].includes(String(data.memberColumns)) ? String(data.memberColumns) : "auto";
       state.selectedMemberId = data.selectedMemberId || (Array.isArray(data.members) && data.members[0] && data.members[0].id) || null;
@@ -4723,7 +4894,7 @@
         if (cloudUser) {
           cloudEmail.value = cloudUser.email || "";
           setCloudStatus("已登录云端账号，正在核对数据。", "online");
-          await reconcileCloudAfterAuth();
+          await resolveSessionAfterAuth();
         } else {
           setCloudStatus("云端已配置，请登录后同步。", "warning");
         }
@@ -4783,7 +4954,7 @@
       closeRegisterDialog();
       setCloudStatus("注册成功，已登录云端账号。", "online");
       updateCloudButtons();
-      await saveCloudState(true);
+      await resolveSessionAfterAuth();
     }
 
     async function loginCloudAccount() {
@@ -4811,7 +4982,7 @@
       }
       setCloudStatus("已登录云端账号，正在核对数据。", "online");
       updateCloudButtons();
-      await reconcileCloudAfterAuth();
+      await resolveSessionAfterAuth();
     }
 
     async function logoutCloudAccount() {
@@ -4822,6 +4993,7 @@
       cloudPassword.value = "";
       cloudSyncPaused = false;
       pendingCloudData = null;
+      exitMemberView();
       setCloudStatus(isCloudConfigured() ? "已退出云端账号，当前仅本机保存。" : "云端未配置，当前仅本机保存。", "warning");
       updateCloudButtons();
       showToast("已退出云端账号");
@@ -4974,7 +5146,7 @@
     }
 
     function scheduleCloudSave() {
-      if (isHydratingCloud || cloudSyncPaused || !cloudClient || !cloudUser) {
+      if (isMemberView() || isHydratingCloud || cloudSyncPaused || !cloudClient || !cloudUser) {
         return;
       }
       clearTimeout(cloudSaveTimer);
@@ -4982,6 +5154,10 @@
     }
 
     async function saveCloudState(showMessage = false) {
+      if (isMemberView()) {
+        await syncMemberTask(state.selectedTaskId);
+        return;
+      }
       if (!cloudClient || !cloudUser) {
         if (showMessage) showToast("请先登录云端账号");
         return;
@@ -5067,6 +5243,7 @@
       member.active = member.active !== false;
       member.role = typeof member.role === "string" ? member.role : "";
       member.note = typeof member.note === "string" ? member.note : "";
+      member.loginEmail = normalizeLoginEmail(member.loginEmail);
       return member;
     }
 
@@ -5080,6 +5257,7 @@
       state.members = (state.members || []).map(normalizeMemberRecord);
       state.tasks = (state.tasks || []).map(normalizeTaskRecord);
       state.trashTasks = state.trashTasks.map(normalizeTaskRecord);
+      state.taskSearch = "";
     }
 
     function logTaskActivity(task, text) {
@@ -5160,7 +5338,7 @@
     }
 
     function getLiveTasks() {
-      return state.tasks.filter(isLiveTask);
+      return state.tasks.filter((task) => isLiveTask(task) && isMemberVisibleTask(task));
     }
 
     function isTaskWaiting(task) {
@@ -5236,10 +5414,14 @@
     }
 
     function getActiveMembers() {
-      return state.members.filter((member) => member && member.active !== false);
+      return state.members.filter((member) => member && member.active !== false && (!isMemberView() || member.id === memberSession.memberId));
     }
 
     function getTasksByMember(memberId) {
+      if (isMemberView()) {
+        if (memberId !== memberSession.memberId) return [];
+        return sortTasks(getLiveTasks());
+      }
       return sortTasks(getLiveTasks().filter((task) => task.memberId === memberId));
     }
 
@@ -5270,6 +5452,10 @@
     function updateTaskField(taskId, field, value) {
       const task = state.tasks.find((item) => item.id === taskId);
       if (!task || !["title", "start", "due", "completedAt", "priority", "status", "memberId"].includes(field)) {
+        return;
+      }
+      if (isMemberView() && (!isMemberVisibleTask(task) || !["status", "completedAt"].includes(field))) {
+        showToast("成员只能更新自己任务的进度或状态");
         return;
       }
       const oldMemberId = task.memberId;
@@ -5323,6 +5509,10 @@
       if (!task) {
         return;
       }
+      if (isMemberView() && !isMemberVisibleTask(task)) {
+        showToast("成员只能更新自己任务的进度或状态");
+        return;
+      }
       const progress = Math.max(0, Math.min(100, Number(value) || 0));
       task.progress = progress;
       if (progress >= 100) {
@@ -5350,6 +5540,9 @@
       const task = state.tasks.find((item) => item.id === cell.dataset.taskId);
       const field = cell.dataset.dateField;
       if (!task || !["start", "due", "completedAt"].includes(field)) {
+        return;
+      }
+      if (isMemberView()) {
         return;
       }
       if (field === "completedAt" && task.status !== "done") {
@@ -5455,7 +5648,6 @@
       const selectedStatuses = Array.isArray(state.activeStatusFilters) && state.activeStatusFilters.length
         ? state.activeStatusFilters
         : defaultState.activeStatusFilters;
-      const keyword = String(state.taskSearch || "").trim().toLowerCase();
       const projectFilter = state.activeProjectFilter || "all";
       return sortTasks(getLiveTasks()).filter((task) => {
         const effectiveStatus = getEffectiveTaskStatus(task);
@@ -5465,13 +5657,11 @@
         const memberMatched = state.activeMemberFilter === "all" || task.memberId === state.activeMemberFilter;
         const taskStart = normalizeTaskDates(task).start || task.due || TODAY;
         const startMatched = !startRange || (taskStart >= startRange[0] && taskStart <= startRange[1]);
-        const haystack = [task.title, task.description, ...(task.tags || [])].join(" ").toLowerCase();
-        const searchMatched = !keyword || haystack.includes(keyword);
         const dueMatched = state.dueFilter === "today"
           ? (normalizeTaskDates(task).due === TODAY && task.status !== "done")
           : true;
         const projectMatched = projectFilter === "all" || (projectFilter === "none" ? !task.projectId : task.projectId === projectFilter);
-        return statusMatched && memberMatched && startMatched && searchMatched && dueMatched && projectMatched;
+        return statusMatched && memberMatched && startMatched && dueMatched && projectMatched;
       }).sort((a, b) => {
         if (state.listSort === "priority") {
           const score = { urgent: 0, high: 1, medium: 2, low: 3 };
@@ -5578,7 +5768,7 @@
       const metrics = getTeamMetrics();
       overviewStrip.innerHTML = `
         <div class="overview-card is-primary">
-          <span>团队进度</span>
+          <span>${isMemberView() ? "我的进度" : "团队进度"}</span>
           <strong>${metrics.avgProgress}%</strong>
         </div>
         <div class="overview-card">
@@ -5804,35 +5994,16 @@
         memberSection.innerHTML = `
           <div class="empty-card">
             <strong>还没有员工信息</strong>
-            <p>在这里直接添加第一位员工，之后就可以分配任务。</p>
-            <form class="empty-form" id="emptyMemberForm">
-              <div class="field">
-                <label for="emptyMemberName">员工姓名</label>
-                <input id="emptyMemberName" name="emptyMemberName" type="text" placeholder="例如：张三" required>
-              </div>
-              <div class="split-actions">
-                <div class="field">
-                  <label for="emptyMemberRole">岗位/职责</label>
-                  <input id="emptyMemberRole" name="emptyMemberRole" type="text" placeholder="例如：测试">
-                </div>
-                <div class="field">
-                  <label for="emptyMemberNote">备注</label>
-                  <input id="emptyMemberNote" name="emptyMemberNote" type="text" placeholder="可选">
-                </div>
-              </div>
-              <button class="primary-button" type="submit">添加员工</button>
-            </form>
+            <p>请到右侧「管理」中新增员工，之后就可以分配任务。</p>
+            <button class="primary-button compact-button" id="emptyOpenManageButton" type="button" style="margin-top:12px;">去管理面板新增员工</button>
           </div>
         `;
-        const emptyForm = document.getElementById("emptyMemberForm");
-        emptyForm.addEventListener("submit", (event) => {
-          event.preventDefault();
-          addMemberFromValues({
-            name: document.getElementById("emptyMemberName").value,
-            role: document.getElementById("emptyMemberRole").value,
-            note: document.getElementById("emptyMemberNote").value
+        const emptyOpenManageButton = document.getElementById("emptyOpenManageButton");
+        if (emptyOpenManageButton) {
+          emptyOpenManageButton.addEventListener("click", () => {
+            if (window.DWMDock) window.DWMDock.open("manage");
           });
-        });
+        }
         return;
       }
 
@@ -5841,7 +6012,6 @@
           ${getActiveMembers().map((member, index) => {
             const allTasks = getTasksByMember(member.id);
             const tasks = allTasks.filter((task) => task.status !== "done");
-            const delayedCount = allTasks.filter((task) => getEffectiveTaskStatus(task) === "delayed").length;
             const selected = member.id === state.selectedMemberId ? "selected" : "";
             const taskMarkup = [
               `<button class="member-task-add" type="button" data-add-task-member="${member.id}">
@@ -5872,21 +6042,12 @@
                   <div class="member-info">
                     <div class="avatar">${member.name.slice(0, 1)}</div>
                     <div>
-                      <div class="member-name">${escapeHtml(member.name)}</div>
+                      <div class="member-name"${isMemberView() ? "" : ` data-edit-role="${member.id}" title="双击姓名修改岗位"`}>${escapeHtml(member.name)}</div>
                       <div class="member-role-row">
                         <div class="member-role">${escapeHtml(member.role || "未填写岗位")}</div>
-                        <button class="text-action" type="button" data-edit-role="${member.id}">改岗位</button>
                       </div>
                     </div>
                   </div>
-                  <span class="status-pill ${statusMeta[computeMemberStatus(member.id)].className}">${statusMeta[computeMemberStatus(member.id)].label}</span>
-                </div>
-                <div class="member-load-row">
-                  <span>未完成 ${tasks.length} 项${delayedCount ? " · 延期 " + delayedCount : ""}</span>
-                  <strong>${computeMemberProgress(member.id)}%</strong>
-                </div>
-                <div class="progress-track">
-                  <span class="progress-fill" style="width:${computeMemberProgress(member.id)}%; background:${delayedCount ? "#f53f3f" : "#1677ff"};"></span>
                 </div>
                 <div class="member-task-list">${taskMarkup}</div>
               </article>
@@ -5901,8 +6062,9 @@
         });
       });
       memberSection.querySelectorAll("[data-edit-role]").forEach((roleNode) => {
-        roleNode.addEventListener("click", (event) => {
+        roleNode.addEventListener("dblclick", (event) => {
           event.stopPropagation();
+          if (isMemberView()) return;
           editMemberRole(roleNode.dataset.editRole);
         });
       });
@@ -5967,9 +6129,6 @@
       customStartDate.value = state.customStartDate || "";
       customEndDate.value = state.customEndDate || "";
       startFilterWrap.classList.toggle("is-custom", startDateFilter.value === "custom");
-      if (taskSearchInput && taskSearchInput.value !== (state.taskSearch || "")) {
-        taskSearchInput.value = state.taskSearch || "";
-      }
       if (quickFilterRow) {
         quickFilterRow.querySelectorAll("[data-due-filter]").forEach((chip) => {
           chip.classList.toggle("active", chip.dataset.dueFilter === state.dueFilter);
@@ -6033,7 +6192,7 @@
         taskTableWrap.innerHTML = `
           <div class="empty-card">
             <strong>当前没有匹配的任务</strong>
-            <p>可以改搜索或筛选条件，也可以直接新增任务。</p>
+            <p>可以改筛选条件，也可以直接新增任务。</p>
             <button class="primary-button compact-button" id="emptyAddTaskButton" type="button" style="margin-top:12px;">新增任务</button>
           </div>
         `;
@@ -6242,11 +6401,12 @@
     }
 
     function renderReportBox() {
-      reportTitle.textContent = state.reportTitle || "未生成报表";
-      reportPreview.value = state.reportText || "";
+      if (reportTitle) reportTitle.textContent = state.reportTitle || "";
+      if (reportPreview) reportPreview.value = state.reportText || "";
     }
 
     function renderMemberDeleteOptions() {
+      if (!deleteMemberSelect) return;
       if (!state.members.length) {
         deleteMemberSelect.innerHTML = `<option value="">暂无员工</option>`;
         deleteMemberSelect.disabled = true;
@@ -6312,11 +6472,14 @@
       saveProgressButton.disabled = !hasMember || !hasTask;
       completeTaskButton.disabled = !hasMember || !hasTask;
       deleteTaskButton.disabled = !hasTask;
-      deleteMemberButton.disabled = !state.members.length;
+      if (deleteMemberButton) deleteMemberButton.disabled = !state.members.length;
       exportDailyButton.disabled = !hasMember;
       exportWeeklyButton.disabled = !hasMember;
-      copyReportButton.disabled = !state.reportText;
-      downloadReportButton.disabled = !state.reportText;
+      const hasReport = Boolean(state.reportText);
+      copyReportButton.disabled = !hasReport;
+      downloadReportButton.disabled = !hasReport;
+      copyReportButton.hidden = !hasReport;
+      downloadReportButton.hidden = !hasReport;
       printBoardButton.disabled = !state.members.length;
     }
 
@@ -6393,14 +6556,18 @@
 
     function openBoardTaskDialog() {
       if (!state.members.length) {
-        showToast("请先添加员工，再新增任务");
-        openMemberDialog();
+        showToast("请先在管理面板新增员工，再新增任务");
+        if (window.DWMDock) window.DWMDock.open("manage");
         return;
       }
       openTaskDialog(state.selectedMemberId || state.members[0].id);
     }
 
     function createTask({ memberId, title, start, due, priority = "medium", status = "todo" }) {
+      if (isMemberView()) {
+        showToast("成员不能新增任务");
+        return null;
+      }
       if (!memberId || !title || !start || !due) {
         showToast("请完整填写任务信息");
         return null;
@@ -6533,6 +6700,10 @@
         showToast("没有找到这项任务");
         return;
       }
+      if (isMemberView()) {
+        if (window.DWMFeatures && window.DWMFeatures.openTaskDetail) window.DWMFeatures.openTaskDetail(taskId);
+        return;
+      }
 
       const member = getMemberById(task.memberId);
       editingTaskId = task.id;
@@ -6626,6 +6797,10 @@
       const task = getSelectedTask();
       if (!member || !task) {
         showToast("请先选中员工和任务");
+        return;
+      }
+      if (isMemberView() && !isMemberVisibleTask(task)) {
+        showToast("成员只能更新自己任务的进度或状态");
         return;
       }
 
@@ -7084,27 +7259,21 @@
     }
 
     function setDockMode(mode) {
-      const nextMode = ["reminders", "search", "manage", "detail"].includes(mode) ? mode : "reminders";
+      const nextMode = ["reminders", "manage", "detail"].includes(mode) ? mode : "reminders";
       shell.dataset.dockMode = nextMode;
       document.querySelectorAll("[data-dock-tab]").forEach((button) => {
         button.classList.toggle("active", button.dataset.dockTab === nextMode);
       });
       const reminderPanel = document.getElementById("reminderPanel");
-      const searchPanel = document.getElementById("globalSearchPanel");
       const detailDrawer = document.getElementById("taskDetailDrawer");
       const detailEmpty = document.getElementById("dockDetailEmpty");
       if (reminderPanel) reminderPanel.hidden = nextMode !== "reminders";
-      if (searchPanel) searchPanel.hidden = nextMode !== "search";
       if (detailDrawer) detailDrawer.hidden = nextMode !== "detail" || !detailDrawer.innerHTML.trim();
       if (detailEmpty) {
         detailEmpty.hidden = !(nextMode === "detail" && (!detailDrawer || detailDrawer.hidden));
       }
       if (nextMode === "reminders" && window.DWMFeatures && window.DWMFeatures.renderReminderCenter) {
         window.DWMFeatures.renderReminderCenter();
-      }
-      if (nextMode === "search") {
-        const input = document.getElementById("globalSearchInput");
-        if (input) input.focus();
       }
       saveDockPrefs();
     }
@@ -7986,17 +8155,11 @@
       memberDialogBackdrop.addEventListener("click", (event) => {
         if (event.target === memberDialogBackdrop) closeMemberDialog();
       });
-      boardAddMemberButton.addEventListener("click", openMemberDialog);
       boardAddTaskButton.addEventListener("click", openBoardTaskDialog);
       undoBarButton.addEventListener("click", restoreUndo);
       cloudKeepLocalButton.addEventListener("click", () => closeCloudConflictDialog("local"));
       cloudKeepCloudButton.addEventListener("click", () => closeCloudConflictDialog("cloud"));
       cloudConflictCancelButton.addEventListener("click", () => closeCloudConflictDialog("cancel"));
-      taskSearchInput.addEventListener("input", () => {
-        state.taskSearch = taskSearchInput.value;
-        saveState();
-        refreshTaskArea();
-      });
       employeeFilter.addEventListener("change", () => {
         state.activeMemberFilter = employeeFilter.value;
         saveState();
@@ -8249,6 +8412,7 @@
       renderReportBox();
       renderMemberDeleteOptions();
       updateActionButtons();
+      applyMemberChrome();
       applyWorkTab();
       saveState();
     }
@@ -8306,7 +8470,10 @@
       priorityMeta,
       renderEventsView,
       isTaskWaiting,
-      applyWorkTab
+      applyWorkTab,
+      isMemberView,
+      enterMemberView,
+      exitMemberView
     };
   </script>
   <script src="features.js"></script>
