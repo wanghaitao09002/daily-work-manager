@@ -3530,8 +3530,6 @@
       <button class="nav-tab" id="tabEvents" type="button">事件备忘录</button>
     </nav>
     <div class="app-header-actions">
-      <button class="primary-button compact-button" id="boardAddTaskButton" type="button">新增任务</button>
-      <button class="ghost-button compact-button" id="reminderCenterButton" type="button">提醒</button>
       <button class="ghost-button compact-button" id="openPanelButton" type="button">管理</button>
       <button class="ghost-button compact-button" id="expandDockButton" type="button" hidden>展开侧栏</button>
     </div>
@@ -3575,7 +3573,6 @@
         <div class="panel-header">
           <div>
             <h3>任务清单</h3>
-            <p class="table-caption" id="tableCaption"></p>
           </div>
         </div>
         <div class="task-view-bar" id="taskViewBar">
@@ -4318,10 +4315,8 @@
     const customStartDate = document.getElementById("customStartDate");
     const customEndDate = document.getElementById("customEndDate");
     const quickFilterRow = document.getElementById("quickFilterRow");
-    const boardAddTaskButton = document.getElementById("boardAddTaskButton");
     const taskTableWrap = document.getElementById("taskTableWrap");
     const profileCard = document.getElementById("profileCard");
-    const tableCaption = document.getElementById("tableCaption");
 
     const memberForm = document.getElementById("memberForm");
     const dialogTaskForm = document.getElementById("dialogTaskForm");
@@ -6174,15 +6169,6 @@
 
     function renderTaskTable() {
       const tasks = getVisibleTasks();
-      const startRange = getStartDateRange();
-      const startFilterLabel = state.startDateFilter === "week"
-        ? "本周事项"
-        : state.startDateFilter === "month"
-          ? "本月事项"
-          : state.startDateFilter === "custom" && startRange
-            ? `定义时间内事项：${startRange[0]} 至 ${startRange[1]}`
-            : "全部开始时间";
-      tableCaption.textContent = `当前显示 ${tasks.length} 项任务 · ${startFilterLabel}`;
       // 强制去掉筛选栏下方点线
       const ft = document.querySelector(".task-filter-toolbar");
       if (ft) { ft.style.border = "none"; ft.style.boxShadow = "none"; ft.style.background = "none"; }
@@ -8155,7 +8141,6 @@
       memberDialogBackdrop.addEventListener("click", (event) => {
         if (event.target === memberDialogBackdrop) closeMemberDialog();
       });
-      boardAddTaskButton.addEventListener("click", openBoardTaskDialog);
       undoBarButton.addEventListener("click", restoreUndo);
       cloudKeepLocalButton.addEventListener("click", () => closeCloudConflictDialog("local"));
       cloudKeepCloudButton.addEventListener("click", () => closeCloudConflictDialog("cloud"));
@@ -8396,7 +8381,6 @@
       });
       ensureSelection();
       state.members.forEach((member) => updateMemberSnapshot(member.id));
-      tableCaption.textContent = "";
       renderStatsGrid();
       renderOverview();
       renderFollowBoard();
@@ -8471,6 +8455,7 @@
       renderEventsView,
       isTaskWaiting,
       applyWorkTab,
+      openBoardTaskDialog,
       isMemberView,
       enterMemberView,
       exitMemberView

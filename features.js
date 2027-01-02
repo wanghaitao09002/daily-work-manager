@@ -1555,16 +1555,9 @@
         api.render();
       });
     }
-    document.getElementById("reminderCenterButton").addEventListener("click", () => {
-      ensurePanels();
-      if (window.DWMDock) window.DWMDock.open("reminders");
-      const panel = document.getElementById("reminderPanel");
-      panel.hidden = false;
-      renderReminderCenter();
-    });
     document.addEventListener("keydown", (event) => {
       if ((event.key === "n" || event.key === "N") && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-        document.getElementById("boardAddTaskButton").click();
+        if (api.openBoardTaskDialog) api.openBoardTaskDialog();
       }
     });
   }
