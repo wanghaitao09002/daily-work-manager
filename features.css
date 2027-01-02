@@ -664,12 +664,140 @@
 }
 
 .manage-extra {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .side-panel .cloud-status {
   display: inline-flex;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
+}
+
+.side-dock .side-panel {
+  padding: 12px;
+}
+
+.side-dock .side-panel .side-top {
+  display: none;
+}
+
+#statsGrid,
+#statsGrid[hidden] {
+  display: none;
+}
+
+.side-panel .panel,
+.side-panel .form-card {
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+.side-panel .panel-header {
+  margin-bottom: 8px;
+}
+
+.side-panel .field {
+  margin-bottom: 6px;
+}
+
+.side-panel .primary-button,
+.side-panel .danger-button,
+.side-panel .ghost-button,
+.side-panel .action-button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.manage-inline,
+.manage-report-actions,
+.manage-report-tools {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+
+.manage-inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 6px;
+}
+
+.manage-inline input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.manage-inline .primary-button,
+.manage-inline .ghost-button,
+.manage-report-actions .ghost-button,
+.manage-report-tools .ghost-button {
+  width: auto;
+  white-space: nowrap;
+}
+
+.manage-list {
+  margin: 0 0 8px;
+}
+
+.manage-empty {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.manage-report-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+.manage-report-actions .ghost-button,
+.manage-report-tools .ghost-button {
+  width: 100%;
+}
+
+.side-panel .report-preview {
+  min-height: 72px;
+  margin: 0;
+}
+
+.manage-report-tools {
+  display: flex;
+  margin-top: 8px;
+}
+
+.manage-report-tools .ghost-button {
+  flex: 1;
+}
+
+.manage-report-tools .ghost-button[hidden] {
+  display: none;
+}
+
+#memberManageCard .button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#memberManageCard .button-row .danger-button {
+  grid-column: 1 / -1;
+}
+
+#backupCard .manage-inline {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0;
+}
+
+#backupCard .manage-inline .primary-button,
+#backupCard .manage-inline .ghost-button {
+  width: 100%;
 }
 
 @media (max-width: 1100px) {

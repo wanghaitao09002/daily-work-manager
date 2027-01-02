@@ -1056,7 +1056,7 @@
     if (projectList) {
       projectList.innerHTML = (state.projects || []).map((project) => `
         <div class="chip-row"><span>${api.escapeHtml(project.name)}</span><button class="text-action" type="button" data-delete-project="${project.id}">删除</button></div>
-      `).join("") || `<p class="section-note">还没有项目。</p>`;
+      `).join("") || `<p class="manage-empty">暂无项目</p>`;
       projectList.querySelectorAll("[data-delete-project]").forEach((button) => {
         button.onclick = () => deleteProject(button.dataset.deleteProject);
       });
@@ -1065,7 +1065,7 @@
     if (templateList) {
       templateList.innerHTML = (state.taskTemplates || []).map((item) => `
         <div class="chip-row"><span>${api.escapeHtml(item.name)}</span><button class="text-action" type="button" data-use-template="${item.id}">使用</button></div>
-      `).join("") || `<p class="section-note">还没有模板。</p>`;
+      `).join("") || `<p class="manage-empty">暂无模板</p>`;
       templateList.querySelectorAll("[data-use-template]").forEach((button) => {
         button.onclick = () => openTemplateDialog(button.dataset.useTemplate);
       });
@@ -1086,7 +1086,7 @@
         .concat((state.trashEvents || []).map((ev) => ({ type: "event", id: ev.id, title: "事件：" + ev.title })));
       trashList.innerHTML = items.map((item) => `
         <div class="chip-row"><span>${api.escapeHtml(item.title)}</span><button class="text-action" type="button" data-restore-type="${item.type}" data-restore-id="${item.id}">恢复</button></div>
-      `).join("") || `<p class="section-note">回收站是空的。</p>`;
+      `).join("") || `<p class="manage-empty">回收站是空的</p>`;
       trashList.querySelectorAll("[data-restore-id]").forEach((button) => {
         button.onclick = () => restoreTrash(button.dataset.restoreType, button.dataset.restoreId);
       });

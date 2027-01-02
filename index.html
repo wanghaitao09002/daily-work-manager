@@ -1681,9 +1681,10 @@
 
     .toast {
       position: fixed;
-      right: 28px;
-      bottom: 24px;
-      z-index: 20;
+      left: 50%;
+      right: auto;
+      bottom: 28px;
+      z-index: 80;
       padding: 12px 16px;
       border-radius: 14px;
       color: #fff;
@@ -1691,13 +1692,13 @@
       box-shadow: 0 18px 40px rgba(31, 42, 61, 0.18);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
+      transform: translateX(-50%) translateY(10px);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateX(-50%) translateY(0);
     }
 
     .modal-backdrop {
@@ -3696,9 +3697,6 @@
         </div>
   <aside class="side-panel" id="sidePanel">
     <div class="side-top">
-      <div>
-        <h2>管理</h2>
-      </div>
       <button class="close-button" id="togglePanelButton" type="button" aria-label="关闭管理面板">×</button>
     </div>
 
@@ -3785,41 +3783,43 @@
           <h3>项目与模板</h3>
         </div>
       </div>
-      <div class="field"><label for="projectNameInput">新项目名称</label><input id="projectNameInput" placeholder="例如：叉车终端量产"></div>
-      <button class="primary-button" type="button" id="addProjectButton">添加项目</button>
-      <div id="projectList" class="detail-section"></div>
-      <div class="field"><label for="templateNameInput">模板名称</label><input id="templateNameInput" placeholder="例如：现场验收"></div>
-      <button class="ghost-button" type="button" id="saveTemplateButton">把当前选中任务存为模板</button>
-      <div id="templateList" class="detail-section"></div>
-      <div class="manage-split"></div>
+      <div class="manage-inline">
+        <input id="projectNameInput" type="text" placeholder="新项目名称" aria-label="新项目名称">
+        <button class="primary-button" type="button" id="addProjectButton">添加项目</button>
+      </div>
+      <div id="projectList" class="manage-list"></div>
+      <div class="manage-inline">
+        <input id="templateNameInput" type="text" placeholder="模板名称" aria-label="模板名称">
+        <button class="ghost-button" type="button" id="saveTemplateButton">存为模板</button>
+      </div>
+      <div id="templateList" class="manage-list"></div>
+    </section>
+
+    <section class="panel form-card" id="trashCard">
       <div class="panel-header">
         <div>
           <h3>回收站</h3>
         </div>
       </div>
-      <div id="trashList"></div>
+      <div id="trashList" class="manage-list"></div>
     </section>
 
-    <section class="panel form-card">
+    <section class="panel form-card" id="reportCard">
       <div class="panel-header">
         <div>
           <h3>报表</h3>
         </div>
       </div>
-      <div class="split-actions">
-        <button class="action-button" id="exportDailyButton" type="button">生成日报</button>
-        <button class="action-button" id="exportWeeklyButton" type="button">生成周报</button>
-        <button class="ghost-button" type="button" id="teamWeeklyButton">生成团队周报</button>
+      <div class="manage-report-actions">
+        <button class="ghost-button" id="exportDailyButton" type="button">生成日报</button>
+        <button class="ghost-button" id="exportWeeklyButton" type="button">生成周报</button>
+        <button class="ghost-button" type="button" id="teamWeeklyButton">团队周报</button>
       </div>
-      <div class="report-head">
-        <strong id="reportTitle">未生成报表</strong>
-        <span class="hint-text">生成后可复制、下载，或继续修改内容。</span>
-      </div>
-      <textarea class="report-preview" id="reportPreview" placeholder="这里会显示选中员工的日报或周报内容。"></textarea>
-      <div class="button-row">
-        <button class="ghost-button" id="copyReportButton" type="button">复制报表内容</button>
-        <button class="ghost-button" id="downloadReportButton" type="button">下载 TXT</button>
-        <button class="primary-button" id="printBoardButton" type="button">打印团队完成情况</button>
+      <textarea class="report-preview" id="reportPreview" placeholder="生成后可在这里查看和修改"></textarea>
+      <div class="manage-report-tools">
+        <button class="ghost-button" id="copyReportButton" type="button" hidden>复制</button>
+        <button class="ghost-button" id="downloadReportButton" type="button" hidden>下载</button>
+        <button class="ghost-button" id="printBoardButton" type="button">打印</button>
       </div>
     </section>
 
@@ -3829,9 +3829,9 @@
           <h3>备份恢复</h3>
         </div>
       </div>
-      <div class="split-actions">
-        <button class="primary-button" id="exportDataButton" type="button">导出数据备份</button>
-        <button class="ghost-button" id="importDataButton" type="button">导入数据恢复</button>
+      <div class="manage-inline">
+        <button class="primary-button" id="exportDataButton" type="button">导出备份</button>
+        <button class="ghost-button" id="importDataButton" type="button">导入恢复</button>
       </div>
       <input class="import-file-input" id="importDataInput" type="file" accept="application/json,.json">
     </section>
@@ -6236,8 +6236,8 @@
     }
 
     function renderReportBox() {
-      reportTitle.textContent = state.reportTitle || "未生成报表";
-      reportPreview.value = state.reportText || "";
+      if (reportTitle) reportTitle.textContent = state.reportTitle || "";
+      if (reportPreview) reportPreview.value = state.reportText || "";
     }
 
     function renderMemberDeleteOptions() {
@@ -6310,8 +6310,11 @@
       if (deleteMemberButton) deleteMemberButton.disabled = !state.members.length;
       exportDailyButton.disabled = !hasMember;
       exportWeeklyButton.disabled = !hasMember;
-      copyReportButton.disabled = !state.reportText;
-      downloadReportButton.disabled = !state.reportText;
+      const hasReport = Boolean(state.reportText);
+      copyReportButton.disabled = !hasReport;
+      downloadReportButton.disabled = !hasReport;
+      copyReportButton.hidden = !hasReport;
+      downloadReportButton.hidden = !hasReport;
       printBoardButton.disabled = !state.members.length;
     }
 
